@@ -4,6 +4,44 @@ This document records all engineering activities, attempts, successes, failures,
 
 ---
 
+## [2026-12-05] Worklog Entry 4: Security Hardening & Penetration Testing of CGI Endpoint
+
+### Objective
+Harden the `/cgi-bin/motor` CGI handler to eliminate all risks of remote code execution, command injection, path traversal, and DoS without needing heavy compiled runtimes on the 64 MB device.
+
+### Security Defenses Implemented
+1. **Disabled Pathname Globbing (`set -f`)**:
+   Prevents wildcards (`*`, `?`, `[...]`) from expanding to filenames or paths.
+2. **Strict Character Whitelisting**:
+   - Query string length clamped to 256 characters max via `cut -c1-256`.
+   - Character filter `tr -cd 'a-zA-Z0-9=&'` strips all shell metacharacters: semicolons, pipes, backticks, dollar signs, slashes, quotes, ampersands outside delimiters, spaces, and newlines.
+3. **Strict Whitelist Action Dispatch**:
+   - `action` is compared exclusively against fixed literals: `left`, `right`, `up`, `down`, `calibrate`, `status`.
+   - Any other input immediately returns an error.
+4. **Zero Untrusted Input Interpolation**:
+   - Strings written to `/mnt/sdcard/hacks/motor-control/bin/event` are 100% hardcoded literals:
+     `pan forward`, `pan reverse`, `tilt forward`, `tilt reverse`, `calibrate`.
+   - Step values are stripped with `tr -cd '0-9'` and clamped to `[1, 50]`.
+   - Not a single byte of raw user input is ever passed to subshells or files.
+5. **Web Root Lockdown**:
+   - Added clean `index.html` preventing directory listing.
+   - Verified BusyBox `httpd` returns 404 for path traversal attempts (`/../../../etc/passwd`).
+
+### Penetration Testing Results
+- **Semicolon Command Injection**: `?action=left;reboot;&steps=10` -> REJECTED (`leftreboot` not on whitelist).
+- **Command Substitution**: `?action=$(reboot)` -> REJECTED (`reboot` not on whitelist).
+- **Pipe / Backdoor Injection**: `?action=left&steps=10|cat%20/etc/passwd` -> Sanitized to `steps=50`, motor turned left safely.
+- **Path Traversal**: `?action=../../bin/sh` -> REJECTED (`binsh` not on whitelist).
+- **Buffer Exhaustion / Over-limit**: `?action=left&steps=999999` -> Clamped safely to 50 steps.
+- **Negative Step Injection**: `?action=left&steps=-10` -> Sanitized to 10 steps.
+- **Garbage Input**: `?action=left&steps=foo` -> Sanitized to default 5 steps.
+
+### Deployment Status
+- Deployed to camera via SCP and tested live. All injection attempts cleanly blocked.
+- Committed to Git in `mjsxj02cm-ha-ptz`.
+
+---
+
 ## [2026-12-05] Worklog Entry 3: Live Camera Verification, Parameter Parsing Fix & RTSP Stream Validation
 
 ### Objective

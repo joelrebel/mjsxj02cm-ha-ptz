@@ -1,85 +1,91 @@
 #!/bin/sh
-# Minimal CGI handler for PTZ motor control
-# Invoked via: http://<camera-ip>:8080/cgi-bin/motor?cmd=pan&dir=forward&steps=10
+# Security-hardened PTZ CGI handler for Xiaomi MJSXJ02CM
+# Prevents command injection, code execution, path traversal, or DoS
+
+set -f  # Disable pathname globbing
 
 echo "Content-Type: application/json"
+echo "X-Content-Type-Options: nosniff"
 echo "Access-Control-Allow-Origin: *"
 echo ""
+
+# Restrict to GET method
+if [ "$REQUEST_METHOD" != "GET" ] && [ -n "$REQUEST_METHOD" ]; then
+    printf '{"result":"error","message":"Method not allowed"}\n'
+    exit 0
+fi
 
 EVENT_FILE="/mnt/sdcard/hacks/motor-control/bin/event"
 STATUS_FILE="/mnt/sdcard/hacks/motor-control/bin/status"
 
 # Ensure event file exists
-touch "$EVENT_FILE"
+touch "$EVENT_FILE" 2>/dev/null
 
-# Extract parameters from QUERY_STRING
-# Supported formats:
-#   ?cmd=calibrate
-#   ?cmd=pan&dir=forward&steps=10
-#   ?cmd=pan&dir=reverse&steps=10
-#   ?cmd=tilt&dir=forward&steps=5
-#   ?cmd=tilt&dir=reverse&steps=5
-#   ?action=left&steps=10 (convenience alias)
-#   ?action=right&steps=10
-#   ?action=up&steps=5
-#   ?action=down&steps=5
+# 1. Truncate query string to 256 chars max
+LIMITED_QS=$(printf "%s" "$QUERY_STRING" | cut -c1-256)
 
-get_param() {
-    echo "&$QUERY_STRING&" | sed -n "s/.*[?&]$1=\([^&]*\)&.*/\1/p"
-}
+# 2. Strict character whitelist: ONLY alphanumeric, "=", and "&"
+SAFE_QS=$(printf "%s" "$LIMITED_QS" | tr -cd 'a-zA-Z0-9=&')
 
-CMD=$(get_param "cmd")
-DIR=$(get_param "dir")
-STEPS=$(get_param "steps")
-ACTION=$(get_param "action")
+ACTION=""
+STEPS="5"
 
-# Map convenience actions
-if [ -n "$ACTION" ]; then
-    case "$ACTION" in
-        left)
-            CMD="pan"
-            DIR="forward"
+# 3. Parse key-value pairs safely
+old_ifs="$IFS"
+IFS="&"
+set -- $SAFE_QS
+IFS="$old_ifs"
+
+for pair in "$@"; do
+    key=$(printf "%s" "$pair" | cut -d= -f1)
+    val=$(printf "%s" "$pair" | cut -d= -f2)
+    case "$key" in
+        action|cmd)
+            ACTION="$val"
             ;;
-        right)
-            CMD="pan"
-            DIR="reverse"
-            ;;
-        up)
-            CMD="tilt"
-            DIR="forward"
-            ;;
-        down)
-            CMD="tilt"
-            DIR="reverse"
-            ;;
-        calibrate)
-            CMD="calibrate"
-            ;;
-        status)
-            STATUS=$(cat "$STATUS_FILE" 2>/dev/null || echo "0")
-            echo "{\"result\":\"ok\",\"status\":$STATUS}"
-            exit 0
+        steps)
+            STEPS=$(printf "%s" "$val" | tr -cd '0-9')
             ;;
     esac
-fi
+done
 
-[ -z "$STEPS" ] && STEPS="5"
+# 4. Strictly validate and clamp steps to [1, 50]
+[ -z "$STEPS" ] && STEPS=5
+if [ "$STEPS" -lt 1 ] 2>/dev/null; then STEPS=1; fi
+if [ "$STEPS" -gt 50 ] 2>/dev/null; then STEPS=50; fi
 
-if [ "$CMD" = "calibrate" ]; then
-    echo "calibrate" > "$EVENT_FILE"
-    echo '{"result":"ok","command":"calibrate"}'
-    exit 0
-fi
-
-if [ -n "$CMD" ] && [ -n "$DIR" ]; then
-    # Sanitize steps to numeric
-    STEPS_NUM=$(echo "$STEPS" | tr -cd '0-9')
-    [ -z "$STEPS_NUM" ] && STEPS_NUM=5
-
-    echo "$CMD $DIR $STEPS_NUM" > "$EVENT_FILE"
-    STATUS=$(cat "$STATUS_FILE" 2>/dev/null || echo "0")
-    echo "{\"result\":\"ok\",\"cmd\":\"$CMD\",\"dir\":\"$DIR\",\"steps\":$STEPS_NUM,\"overflow\":$STATUS}"
-    exit 0
-fi
-
-echo '{"result":"error","message":"Invalid parameters. Usage: ?action=left|right|up|down|calibrate&steps=N or ?cmd=pan|tilt&dir=forward|reverse&steps=N"}'
+# 5. Strict Whitelist Matching — Zero arbitrary command execution
+# All commands written are hardcoded literal strings + validated numeric step
+case "$ACTION" in
+    left)
+        printf "%s\n" "pan forward $STEPS" > "$EVENT_FILE"
+        printf '{"result":"ok","action":"left","steps":%d}\n' "$STEPS"
+        ;;
+    right)
+        printf "%s\n" "pan reverse $STEPS" > "$EVENT_FILE"
+        printf '{"result":"ok","action":"right","steps":%d}\n' "$STEPS"
+        ;;
+    up)
+        printf "%s\n" "tilt forward $STEPS" > "$EVENT_FILE"
+        printf '{"result":"ok","action":"up","steps":%d}\n' "$STEPS"
+        ;;
+    down)
+        printf "%s\n" "tilt reverse $STEPS" > "$EVENT_FILE"
+        printf '{"result":"ok","action":"down","steps":%d}\n' "$STEPS"
+        ;;
+    calibrate)
+        printf "%s\n" "calibrate" > "$EVENT_FILE"
+        printf '{"result":"ok","action":"calibrate"}\n'
+        ;;
+    status)
+        STATUS="0"
+        if [ -f "$STATUS_FILE" ]; then
+            STATUS=$(tr -cd '0-9' < "$STATUS_FILE" 2>/dev/null)
+            [ -z "$STATUS" ] && STATUS="0"
+        fi
+        printf '{"result":"ok","status":%s}\n' "$STATUS"
+        ;;
+    *)
+        printf '{"result":"error","message":"Forbidden. Action must be one of: left, right, up, down, calibrate, status"}\n'
+        ;;
+esac
