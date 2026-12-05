@@ -144,8 +144,119 @@ curl -sSL https://raw.githubusercontent.com/joelrebel/mjsxj02cm-ha-ptz/master/to
 1. Copy `custom_components/mjsxj02cm_ptz` into your Home Assistant `<config>/custom_components/` directory.
 2. Restart Home Assistant.
 3. In Home Assistant, go to **Settings** -> **Devices & Services** -> **Add Integration** -> Search for **Xiaomi Mi 360 1080p (MJSXJ02CM) PTZ**.
-4. Enter the camera IP address and select your desired video stream quality (`mainstream` or `substream`).
-5. Add the ready-to-use D-pad controller card from `home_assistant/lovelace_card.yaml` to your dashboard.
+4. Enter the camera IP address and select your desired video stream quality (defaults to `substream` 360p for low network load; or `mainstream` for 1080p Full HD).
+
+---
+
+### On-Screen Video Controls Overlay (Recommended Dashboard Card)
+
+> **Why are buttons not inside the default pop-up dialog?**  
+> When you click on a camera in Home Assistant, it opens the default "More Info" pop-up modal (`ha-more-info-camera`). By Home Assistant core design, this pop-up only displays the video feed. Integrations are not permitted by core Home Assistant to inject custom buttons into this default pop-up.
+
+To get glowing, semi-transparent PTZ directional buttons placed **directly on top of the live camera stream** (like in commercial PTZ/CCTV software), add the **On-Screen Video Controls Card** to your dashboard:
+
+1. In Home Assistant, open your dashboard (e.g. *Living Room*).
+2. Click the three dots (or pencil icon) in the top-right corner -> **Edit Dashboard**.
+3. Click **Add Card** -> scroll down to the bottom and select **Manual**.
+4. Paste the following YAML (replace `camera.mi_360_camera` with your entity name):
+
+```yaml
+type: picture-elements
+camera_image: camera.mi_360_camera
+camera_view: live
+elements:
+  # Translucent background circle
+  - type: icon
+    icon: mdi:circle
+    style:
+      top: 50%
+      left: 50%
+      color: rgba(15, 23, 42, 0.45)
+      transform: translate(-50%, -50%) scale(6)
+      pointer-events: none
+
+  # Tilt Up (Top)
+  - type: icon
+    icon: mdi:chevron-up-circle
+    title: Tilt Up
+    style:
+      top: 25%
+      left: 50%
+      color: rgba(255, 255, 255, 0.85)
+      transform: translate(-50%, -50%) scale(2.2)
+      cursor: pointer
+    tap_action:
+      action: call-service
+      service: button.press
+      target:
+        entity_id: button.mi_360_camera_tilt_up
+
+  # Tilt Down (Bottom)
+  - type: icon
+    icon: mdi:chevron-down-circle
+    title: Tilt Down
+    style:
+      top: 75%
+      left: 50%
+      color: rgba(255, 255, 255, 0.85)
+      transform: translate(-50%, -50%) scale(2.2)
+      cursor: pointer
+    tap_action:
+      action: call-service
+      service: button.press
+      target:
+        entity_id: button.mi_360_camera_tilt_down
+
+  # Pan Left (Left)
+  - type: icon
+    icon: mdi:chevron-left-circle
+    title: Pan Left
+    style:
+      top: 50%
+      left: 25%
+      color: rgba(255, 255, 255, 0.85)
+      transform: translate(-50%, -50%) scale(2.2)
+      cursor: pointer
+    tap_action:
+      action: call-service
+      service: button.press
+      target:
+        entity_id: button.mi_360_camera_pan_left
+
+  # Pan Right (Right)
+  - type: icon
+    icon: mdi:chevron-right-circle
+    title: Pan Right
+    style:
+      top: 50%
+      left: 75%
+      color: rgba(255, 255, 255, 0.85)
+      transform: translate(-50%, -50%) scale(2.2)
+      cursor: pointer
+    tap_action:
+      action: call-service
+      service: button.press
+      target:
+        entity_id: button.mi_360_camera_pan_right
+
+  # Center & Calibrate (Center Target)
+  - type: icon
+    icon: mdi:crosshairs-gps
+    title: Calibrate & Center
+    style:
+      top: 50%
+      left: 50%
+      color: rgba(56, 189, 248, 0.95)
+      transform: translate(-50%, -50%) scale(1.6)
+      cursor: pointer
+    tap_action:
+      action: call-service
+      service: button.press
+      target:
+        entity_id: button.mi_360_camera_calibrate_center
+```
+
+5. Click **Save**. You now have interactive on-screen PTZ buttons directly on the live camera view!
 
 Full integration documentation is available in [`home_assistant/README.md`](home_assistant/README.md).
 
