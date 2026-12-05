@@ -34,13 +34,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the camera platform from config entry."""
-    session = async_get_clientsession(hass)
-    camera = Mi360Camera(entry, session)
+    camera = hass.data[DOMAIN][entry.entry_id]
     async_add_entities([camera], update_before_add=False)
-
-    # Register in hass.data for global service calls and entity references
-    hass.data.setdefault(DOMAIN, {})[camera.entity_id] = camera
-    hass.data[DOMAIN][entry.entry_id] = camera
+    hass.data[DOMAIN][camera.entity_id] = camera
 
 
 class Mi360Camera(Camera):

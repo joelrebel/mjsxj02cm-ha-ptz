@@ -4,6 +4,25 @@ This document records all engineering activities, attempts, successes, failures,
 
 ---
 
+## [2026-12-05] Worklog Entry 9: Fixed Home Assistant Startup ImportError & Platform Instantiation
+
+### Objective
+Diagnose and resolve the Home Assistant startup error: `ImportError: cannot import name 'CONF_NAME' from 'custom_components.mjsxj02cm_ptz.const'` reported during integration setup.
+
+### Actions Attempted & Results
+1. **Diagnosis**:
+   - `button.py`, `number.py`, and `switch.py` attempted to import `CONF_NAME` from `.const`, but `const.py` only defined `CONF_HOST`, `CONF_HTTP_PORT`, `CONF_RTSP_PORT`, and `CONF_RTSP_PATH` (`CONF_NAME` was originally imported from `homeassistant.const`).
+2. **Fixes Implemented**:
+   - Added `CONF_NAME = "name"` directly in `custom_components/mjsxj02cm_ptz/const.py`.
+   - Updated `button.py`, `number.py`, and `switch.py` to import `from homeassistant.const import CONF_NAME`.
+   - Fixed `Mi360ButtonDescription` dataclass inheritance to explicitly declare attributes (`key`, `name`, `icon`) preventing positional/keyword argument mismatch.
+   - Refactored `__init__.py` and `camera.py` entry forwarding: instantiate `Mi360Camera` in `async_setup_entry` prior to forwarding platform setups to eliminate parallel initialization race conditions across `button`, `number`, and `switch`.
+3. **Verification**:
+   - Ran Python compilation check (`py_compile`) across all component files: 0 syntax errors.
+   - Ran mocked Home Assistant loader harness: all platforms (`const`, `camera`, `button`, `number`, `switch`, `__init__`) imported with zero errors.
+
+---
+
 ## [2026-12-05] Worklog Entry 8: Native Home Assistant App Entities, Substream Defaulting, Dashboard Image Embedding & Hardware Zoom Analysis
 
 ### Objective

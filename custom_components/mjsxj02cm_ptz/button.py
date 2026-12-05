@@ -7,11 +7,12 @@ from typing import Callable, Coroutine, Any
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, CONF_HOST, CONF_NAME, DEFAULT_NAME
+from .const import DOMAIN, CONF_HOST, DEFAULT_NAME
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -19,6 +20,9 @@ _LOGGER = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class Mi360ButtonDescription(ButtonEntityDescription):
     """Class describing Mi 360 button entities."""
+    key: str = ""
+    name: str = ""
+    icon: str = ""
     press_action: str = ""
     direction: str = ""
 

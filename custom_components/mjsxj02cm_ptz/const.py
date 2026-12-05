@@ -2,6 +2,7 @@
 
 DOMAIN = "mjsxj02cm_ptz"
 
+CONF_NAME = "name"
 CONF_HOST = "host"
 CONF_HTTP_PORT = "http_port"
 CONF_RTSP_PORT = "rtsp_port"
