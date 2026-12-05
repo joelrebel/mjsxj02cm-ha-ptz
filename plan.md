@@ -55,7 +55,7 @@ This document is the living execution plan for converting the **Xiaomi Smart Cam
 ### Phase 4: Live Camera Boot & Motor Verification
 - [x] Insert SD card into camera and power on.
 - [x] Verify camera connects to Wi-Fi and obtains IP address (discovered on `192.168.1.118`).
-- [x] Connect via SSH: `ssh admin@192.168.1.118` (credentials `admin:deadbeef`).
+- [x] Connect via SSH: `ssh admin@<camera-ip>` (verified working).
 - [x] Verify `motord` is running in process table: `ps | grep motord` (confirmed running).
 - [x] Test motor calibration:
   ```sh
