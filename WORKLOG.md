@@ -4,6 +4,37 @@ This document records all engineering activities, attempts, successes, failures,
 
 ---
 
+## [2026-12-05] Worklog Entry 8: Native Home Assistant App Entities, Substream Defaulting, Dashboard Image Embedding & Hardware Zoom Analysis
+
+### Objective
+Crop and embed the Web UI screenshot in `README.md`, set the default video stream resolution to 360p substream across the frontend and Home Assistant, add native button/number/switch entities to the Home Assistant integration, and analyze hardware zoom capabilities.
+
+### Actions Attempted & Results
+1. **Screenshot Cropping & Embedding**:
+   - Located `/tmp/Screenshot 2026-12-05 at 12-06-54 Xiaomi Mi 360 PTZ Control.png`.
+   - Used ImageMagick to trim excess black borders and resize to 550px width (`mjsxj02cm-ha-ptz/images/dashboard_preview.png`).
+   - Embedded screenshot into `README.md` under the Web Control Panel section.
+2. **Default Resolution Changed to Lower Resolution (360p Substream)**:
+   - **Frontend (`index.html`)**: Defaulted `currentPath` to `'substream'`, marked `btnSubstream` active by default, and set initial badge to `360p @ 25fps`.
+   - **Home Assistant Component**: Changed `DEFAULT_RTSP_PATH` to `"substream"` in `const.py` and set `"substream"` as the default choice in `config_flow.py`.
+3. **Native Entities for Home Assistant Mobile App & Dashboard**:
+   - Implemented `button.py`: Exposes native Button entities (`Pan Left`, `Pan Right`, `Tilt Up`, `Tilt Down`, `Calibrate & Center`, `Restart Video Stream`).
+   - Implemented `number.py`: Exposes `PTZ Step Size` slider (1-50, default 15) allowing users to adjust motor speed/distance directly in Home Assistant.
+   - Implemented `switch.py`: Exposes `Scheduled Auto-Reboot` and `SD Card Recording` toggle switches.
+   - Updated `home_assistant/lovelace_card.yaml` with a pure native entities configuration requiring zero third-party custom cards.
+4. **Hardware Zoom Analysis**:
+   - Audited `/mnt/data/lib/libdevice_kit.so` and `fetch_av` for zoom controls.
+   - **Finding**: The Xiaomi MJSXJ02CM has a **fixed-focal-length prime lens** with only two physical stepper motors (Pan and Tilt). There is no motorized optical zoom lens assembly.
+   - In stock Xiaomi apps, zoom was purely digital software cropping. In Home Assistant, digital zoom is handled seamlessly via pinch-to-zoom on the live stream.
+
+### Status of Tasks
+- [x] Crop and embed screenshot in `README.md`.
+- [x] Default to lower resolution (360p) in frontend and Home Assistant.
+- [x] Add native button, number, and switch controls to Home Assistant.
+- [x] Document zoom capabilities and hardware limitations.
+
+---
+
 ## [2026-12-05] Worklog Entry 7: Read-Only RootFS Bind-Mount Fix, DNS Blackhole Verification & Third-Party Licensing
 
 ### Objective

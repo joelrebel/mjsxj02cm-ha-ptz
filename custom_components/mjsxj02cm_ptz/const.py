@@ -10,7 +10,7 @@ CONF_RTSP_PATH = "rtsp_path"
 DEFAULT_NAME = "Mi 360 Camera"
 DEFAULT_HTTP_PORT = 8080
 DEFAULT_RTSP_PORT = 8554
-DEFAULT_RTSP_PATH = "mainstream"
+DEFAULT_RTSP_PATH = "substream"
 
 SERVICE_PTZ_MOVE = "ptz_move"
 SERVICE_CALIBRATE = "calibrate"

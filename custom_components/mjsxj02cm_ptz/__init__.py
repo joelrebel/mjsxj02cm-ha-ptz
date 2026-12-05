@@ -20,7 +20,7 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[str] = ["camera"]
+PLATFORMS: list[str] = ["camera", "button", "number", "switch"]
 
 PTZ_MOVE_SCHEMA = vol.Schema(
     {

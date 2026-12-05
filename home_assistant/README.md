@@ -39,12 +39,33 @@ curl -sSL https://raw.githubusercontent.com/joelrebel/mjsxj02cm-ha-ptz/master/to
    - **Camera IP Address**: Local IP of your camera (e.g. `192.168.1.120`)
    - **HTTP API Port**: `8080` (default)
    - **RTSP Port**: `8554` (default)
-   - **RTSP Path**: `mainstream` (default)
-4. Click Submit. A new Camera entity (`camera.living_room_camera`) and Device will be created.
+   - **RTSP Path**: `substream` (default 360p low bandwidth; or select `mainstream` for 1080p Full HD)
+4. Click Submit. A new Camera entity (`camera.living_room_camera`), controls, and Device will be created.
 
 ---
 
-## 3. Services Reference
+## 3. Native App Entities & Controls
+
+When added, the integration automatically creates native Home Assistant controls visible in the **Home Assistant Companion Mobile App** and web UI:
+
+| Entity Type | Entity Name | Description |
+|---|---|---|
+| **Camera** | `camera.<name>` | Live video stream (defaults to 360p substream). |
+| **Button** | `button.<name>_pan_left` | Pan camera left. |
+| **Button** | `button.<name>_pan_right` | Pan camera right. |
+| **Button** | `button.<name>_tilt_up` | Tilt camera up. |
+| **Button** | `button.<name>_tilt_down` | Tilt camera down. |
+| **Button** | `button.<name>_calibrate_center` | Sweep motors and re-center. |
+| **Button** | `button.<name>_restart_video_stream` | Recycle RTSP process without rebooting. |
+| **Number** | `number.<name>_ptz_step_size` | Slider to adjust movement step size (1 to 50, default 15). |
+| **Switch** | `switch.<name>_scheduled_auto_reboot` | Toggle 6-hour automatic reboot cron. |
+| **Switch** | `switch.<name>_sd_card_recording` | Toggle on-board SD card loop recording. |
+
+> **Note on Zoom**: The Xiaomi MJSXJ02CM hardware has a **fixed-focal-length prime lens** with only two physical stepper motors (Pan and Tilt). There is no motorized optical zoom assembly. Digital zoom is supported natively in the Home Assistant companion app (pinch-to-zoom on the live camera stream).
+
+---
+
+## 4. Services Reference
 
 ### Service `mjsxj02cm_ptz.ptz_move`
 Move camera stepper motors by a specific direction and step count.

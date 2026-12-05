@@ -61,7 +61,7 @@ class Mi360ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_HTTP_PORT, default=DEFAULT_HTTP_PORT): int,
                 vol.Optional(CONF_RTSP_PORT, default=DEFAULT_RTSP_PORT): int,
                 vol.Optional(CONF_RTSP_PATH, default=DEFAULT_RTSP_PATH): vol.In(
-                    ["mainstream", "substream"]
+                    ["substream", "mainstream"]
                 ),
             }
         )

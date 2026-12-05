@@ -38,8 +38,9 @@ async def async_setup_entry(
     camera = Mi360Camera(entry, session)
     async_add_entities([camera], update_before_add=False)
 
-    # Register in hass.data for global service calls
+    # Register in hass.data for global service calls and entity references
     hass.data.setdefault(DOMAIN, {})[camera.entity_id] = camera
+    hass.data[DOMAIN][entry.entry_id] = camera
 
 
 class Mi360Camera(Camera):
@@ -53,6 +54,7 @@ class Mi360Camera(Camera):
         super().__init__()
         self._entry = entry
         self._session = session
+        self.step_size: int = 15
 
         self._name = entry.data.get(CONF_NAME, DEFAULT_NAME)
         self._host = entry.data[CONF_HOST]
@@ -116,4 +118,54 @@ class Mi360Camera(Camera):
                 _LOGGER.error("Calibrate failed with status %d", response.status)
         except Exception as err:
             _LOGGER.error("Failed to connect to camera at %s: %s", url, err)
+        return False
+
+    async def async_restart_stream(self) -> bool:
+        """Recycle the RTSP stream process on the camera."""
+        url = f"http://{self._host}:{self._http_port}/cgi-bin/motor?&action=restart_stream"
+        _LOGGER.debug("Sending stream restart request: %s", url)
+        try:
+            async with self._session.get(url, timeout=aiohttp.ClientTimeout(total=5)) as response:
+                return response.status == 200
+        except Exception as err:
+            _LOGGER.error("Failed to restart stream on camera at %s: %s", url, err)
+        return False
+
+    async def async_get_status(self) -> dict[str, Any] | None:
+        """Fetch current status from the camera API."""
+        url = f"http://{self._host}:{self._http_port}/cgi-bin/motor?&action=status"
+        try:
+            async with self._session.get(url, timeout=aiohttp.ClientTimeout(total=4)) as response:
+                if response.status == 200:
+                    return await response.json(content_type=None)
+        except Exception as err:
+            _LOGGER.debug("Status check failed for %s: %s", url, err)
+        return None
+
+    async def async_set_auto_reboot(self, enabled: bool, interval: int = 6) -> bool:
+        """Toggle scheduled auto-reboot."""
+        state = "on" if enabled else "off"
+        url = (
+            f"http://{self._host}:{self._http_port}/cgi-bin/motor"
+            f"?&action=auto_reboot&state={state}&interval={interval}"
+        )
+        try:
+            async with self._session.get(url, timeout=aiohttp.ClientTimeout(total=4)) as response:
+                return response.status == 200
+        except Exception as err:
+            _LOGGER.error("Failed to set auto_reboot on %s: %s", url, err)
+        return False
+
+    async def async_set_recording(self, enabled: bool) -> bool:
+        """Toggle on-board SD card recording."""
+        state = "on" if enabled else "off"
+        url = (
+            f"http://{self._host}:{self._http_port}/cgi-bin/motor"
+            f"?&action=recording&state={state}"
+        )
+        try:
+            async with self._session.get(url, timeout=aiohttp.ClientTimeout(total=4)) as response:
+                return response.status == 200
+        except Exception as err:
+            _LOGGER.error("Failed to set recording on %s: %s", url, err)
         return False

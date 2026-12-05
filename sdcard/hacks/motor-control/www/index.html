@@ -372,12 +372,12 @@
     <div class="card">
       <div class="card-title">
         <span>📹 RTSP Video Stream</span>
-        <span class="badge" id="streamBadge">1080p @ 25fps</span>
+        <span class="badge" id="streamBadge">360p @ 25fps</span>
       </div>
 
       <div class="quality-selector">
-        <button class="quality-btn active" id="btnMainstream" onclick="setQuality('mainstream')">Full HD (1080p)</button>
-        <button class="quality-btn" id="btnSubstream" onclick="setQuality('substream')">Standard Def (360p)</button>
+        <button class="quality-btn" id="btnMainstream" onclick="setQuality('mainstream')">Full HD (1080p)</button>
+        <button class="quality-btn active" id="btnSubstream" onclick="setQuality('substream')">Standard Def (360p)</button>
       </div>
 
       <div class="stream-url-box" id="streamUrl">rtsp://...</div>
@@ -503,7 +503,7 @@
 
   <script>
     const host = window.location.hostname || '127.0.0.1';
-    let currentPath = localStorage.getItem('mi_cam_quality') || 'mainstream';
+    let currentPath = localStorage.getItem('mi_cam_quality') || 'substream';
     let currentSteps = 15;
 
     function getStreamUrl() {

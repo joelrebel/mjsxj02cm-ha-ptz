@@ -69,12 +69,15 @@ else
     REPO_RAW="https://raw.githubusercontent.com/joelrebel/mjsxj02cm-ha-ptz/master/custom_components/mjsxj02cm_ptz"
     FILES=(
         "__init__.py"
+        "button.py"
         "camera.py"
         "config_flow.py"
         "const.py"
         "manifest.json"
+        "number.py"
         "services.yaml"
         "strings.json"
+        "switch.py"
     )
 
     for file in "${FILES[@]}"; do

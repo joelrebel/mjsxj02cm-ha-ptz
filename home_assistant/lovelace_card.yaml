@@ -1,85 +1,62 @@
 # Home Assistant Lovelace Dashboard Card Configuration
-# Replace 'camera.mi_360_camera' with your configured camera entity ID.
+# Replace 'mi_360_camera' with your configured camera entity ID name.
 
+# =============================================================
+# OPTION 1: Pure Native Entities (Zero Custom Plugins Required)
+# =============================================================
 type: vertical-stack
 title: Living Room Camera (MJSXJ02CM)
 cards:
-  # 1. Live Camera Stream (Native or WebRTC)
+  # 1. Live Camera Feed
   - type: picture-entity
     entity: camera.mi_360_camera
     camera_view: live
     show_state: false
     show_name: false
 
-  # 2. PTZ D-Pad Controller Grid
+  # 2. Controls & Configuration
+  - type: entities
+    entities:
+      - entity: number.mi_360_camera_ptz_step_size
+      - entity: switch.mi_360_camera_scheduled_auto_reboot
+      - entity: switch.mi_360_camera_sd_card_recording
+
+  # 3. PTZ D-Pad Grid of Native Buttons
   - type: grid
     columns: 3
     square: true
     cards:
-      # Top row: [Empty, Up, Calibrate]
       - type: custom:button-card
         color_type: blank-card
       - type: button
+        entity: button.mi_360_camera_tilt_up
+        name: Up
         icon: mdi:arrow-up-bold
-        name: Tilt Up
-        tap_action:
-          action: call-service
-          service: mjsxj02cm_ptz.ptz_move
-          service_data:
-            entity_id: camera.mi_360_camera
-            direction: up
-            steps: 5
       - type: button
+        entity: button.mi_360_camera_calibrate_center
+        name: Center
         icon: mdi:compass-rose
-        name: Calibrate
-        tap_action:
-          action: call-service
-          service: mjsxj02cm_ptz.calibrate
-          service_data:
-            entity_id: camera.mi_360_camera
 
-      # Middle row: [Left, Home/Center, Right]
       - type: button
+        entity: button.mi_360_camera_pan_left
+        name: Left
         icon: mdi:arrow-left-bold
-        name: Pan Left
-        tap_action:
-          action: call-service
-          service: mjsxj02cm_ptz.ptz_move
-          service_data:
-            entity_id: camera.mi_360_camera
-            direction: left
-            steps: 10
       - type: button
+        entity: button.mi_360_camera_calibrate_center
+        name: Calibrate
         icon: mdi:crosshairs-gps
-        name: Re-Center
-        tap_action:
-          action: call-service
-          service: mjsxj02cm_ptz.calibrate
-          service_data:
-            entity_id: camera.mi_360_camera
       - type: button
+        entity: button.mi_360_camera_pan_right
+        name: Right
         icon: mdi:arrow-right-bold
-        name: Pan Right
-        tap_action:
-          action: call-service
-          service: mjsxj02cm_ptz.ptz_move
-          service_data:
-            entity_id: camera.mi_360_camera
-            direction: right
-            steps: 10
 
-      # Bottom row: [Empty, Down, Empty]
       - type: custom:button-card
         color_type: blank-card
       - type: button
+        entity: button.mi_360_camera_tilt_down
+        name: Down
         icon: mdi:arrow-down-bold
-        name: Tilt Down
-        tap_action:
-          action: call-service
-          service: mjsxj02cm_ptz.ptz_move
-          service_data:
-            entity_id: camera.mi_360_camera
-            direction: down
-            steps: 5
-      - type: custom:button-card
-        color_type: blank-card
+      - type: button
+        entity: button.mi_360_camera_restart_video_stream
+        name: Reset
+        icon: mdi:refresh

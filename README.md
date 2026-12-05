@@ -68,7 +68,12 @@ Open your browser to:
 ```
 http://<camera-ip>:8080/
 ```
-- **Live Stream Selector**: Switch between 1080p Full HD and 360p Low Bandwidth with 1-click launch in VLC / player.
+
+<p align="center">
+  <img src="images/dashboard_preview.png" width="420" alt="Web Control Panel" />
+</p>
+
+- **Live Stream Selector**: Switch between 1080p Full HD and 360p Low Bandwidth with 1-click launch in VLC / player. Defaults to 360p for low network footprint.
 - **D-Pad Controls**: Click directional buttons or use your keyboard **Arrow Keys** (Left/Right/Up/Down) to steer, and **Space / C** to center.
 - **Step Size Slider**: Adjust step pulses from 1 to 50 (fine to fast).
 - **Scheduled Auto-Reboot**: Pick an interval (1h, 3h, 6h, 12h, 24h) to keep memory fresh.
