@@ -97,16 +97,20 @@ target:
 
 ---
 
-## 4. Lovelace Dashboard Setup
+## 5. Lovelace Dashboard Setup: On-Screen Controls Overlay
 
-Add the pre-configured D-pad card from `home_assistant/lovelace_card.yaml` to your dashboard:
-1. Open your Lovelace Dashboard -> Edit Dashboard -> Add Card -> **Manual**.
-2. Paste the contents of `lovelace_card.yaml`.
-3. Adjust the `entity_id` to match your camera entity.
+Home Assistant's pop-up "More Info" dialog only renders the raw camera stream. To get touch-friendly PTZ controls placed **directly on top of the live camera feed** (as shown in CCTV / PTZ viewer software), add the **On-Screen Video Controls Card** to your dashboard:
+
+1. In Home Assistant, open your dashboard view (e.g. *Living Room*).
+2. Click the three dots (or pencil icon) in the top-right corner -> **Edit Dashboard**.
+3. Click **Add Card** -> scroll to the bottom and select **Manual**.
+4. Paste the YAML from [`home_assistant/lovelace_card.yaml`](lovelace_card.yaml) (Option 1: On-Screen Overlay).
+5. Adjust `camera.mi_360_camera` and button entity IDs to match your device.
+6. Click **Save**. You will now have glowing directional controls layered directly on top of the live video view!
 
 ---
 
-## 5. Low Latency Video (WebRTC / go2rtc)
+## 6. Low Latency Video (WebRTC / go2rtc)
 
 For ultra-low latency (<200ms) video streaming in Home Assistant:
 1. Install **go2rtc** (either as an Add-on or via HACS **WebRTC Camera** integration by AlexxIT).
