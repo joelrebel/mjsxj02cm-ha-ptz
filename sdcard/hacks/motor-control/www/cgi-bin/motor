@@ -24,11 +24,12 @@ touch "$EVENT_FILE" 2>/dev/null
 # 1. Truncate query string to 256 chars max
 LIMITED_QS=$(printf "%s" "$QUERY_STRING" | cut -c1-256)
 
-# 2. Strict character whitelist: ONLY alphanumeric, "=", and "&"
-SAFE_QS=$(printf "%s" "$LIMITED_QS" | tr -cd 'a-zA-Z0-9=&')
+# 2. Strict character whitelist: ONLY alphanumeric, "=", "&", and "_"
+SAFE_QS=$(printf "%s" "$LIMITED_QS" | tr -cd 'a-zA-Z0-9=&_')
 
 ACTION=""
 STEPS="5"
+STATE=""
 
 # 3. Parse key-value pairs safely
 old_ifs="$IFS"
@@ -45,6 +46,9 @@ for pair in "$@"; do
             ;;
         steps)
             STEPS=$(printf "%s" "$val" | tr -cd '0-9')
+            ;;
+        state)
+            STATE=$(printf "%s" "$val" | tr -cd 'a-zA-Z')
             ;;
     esac
 done
@@ -83,9 +87,32 @@ case "$ACTION" in
             STATUS=$(tr -cd '0-9' < "$STATUS_FILE" 2>/dev/null)
             [ -z "$STATUS" ] && STATUS="0"
         fi
-        printf '{"result":"ok","status":%s}\n' "$STATUS"
+        FREE_KB=$(awk '/MemFree/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
+        AUTO_REBOOT="false"
+        [ -f "/mnt/sdcard/hacks/etc/auto_reboot" ] && AUTO_REBOOT="true"
+        printf '{"result":"ok","status":%s,"free_kb":%s,"auto_reboot":%s}\n' "$STATUS" "$FREE_KB" "$AUTO_REBOOT"
+        ;;
+    restart|restart_stream)
+        /mnt/sdcard/hacks/runit/bin/sv restart /mnt/data/etc/runit/rtsp-server-rtsp-server >/dev/null 2>&1
+        printf '{"result":"ok","action":"restart_stream"}\n'
+        ;;
+    auto_reboot)
+        CRON_DIR="/mnt/sdcard/hacks/etc/crontabs"
+        if [ "$STATE" = "on" ] || [ "$STATE" = "true" ] || [ "$STATE" = "enable" ]; then
+            mkdir -p "$CRON_DIR" /mnt/sdcard/hacks/etc
+            printf "0 */6 * * * /sbin/reboot\n" > "$CRON_DIR/root"
+            touch /mnt/sdcard/hacks/etc/auto_reboot
+            killall crond 2>/dev/null
+            crond -c "$CRON_DIR" -b 2>/dev/null
+            printf '{"result":"ok","auto_reboot":"on"}\n'
+        else
+            rm -f /mnt/sdcard/hacks/etc/auto_reboot
+            rm -f "$CRON_DIR/root" 2>/dev/null
+            killall crond 2>/dev/null
+            printf '{"result":"ok","auto_reboot":"off"}\n'
+        fi
         ;;
     *)
-        printf '{"result":"error","message":"Forbidden. Action must be one of: left, right, up, down, calibrate, status"}\n'
+        printf '{"result":"error","message":"Forbidden. Action must be one of: left, right, up, down, calibrate, status, restart_stream, auto_reboot"}\n'
         ;;
 esac

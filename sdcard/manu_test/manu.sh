@@ -29,3 +29,12 @@ fi
 # 3. Launch Local Process Supervisor (runit)
 echo "Starting local services (motord, rtspserver, dropbear)..."
 /mnt/sdcard/manu_test/configure_services.sh &
+
+# 4. Optional 6-Hour Scheduled Auto-Reboot (User configurable)
+CRON_DIR="/mnt/sdcard/hacks/etc/crontabs"
+if [ -f "/mnt/sdcard/hacks/etc/auto_reboot" ]; then
+    echo "Starting scheduled auto-reboot daemon (6-hour interval)..."
+    mkdir -p "$CRON_DIR"
+    printf "0 */6 * * * /sbin/reboot\n" > "$CRON_DIR/root"
+    crond -c "$CRON_DIR" -b 2>/dev/null
+fi

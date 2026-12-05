@@ -4,6 +4,42 @@ This document records all engineering activities, attempts, successes, failures,
 
 ---
 
+## [2026-12-05] Worklog Entry 5: Web UI Video & PTZ Dashboard, 6-Hour Auto-Reboot Cron & Security/Credits Documentation
+
+### Objective
+Provide interactive browser video access & PTZ controls on `index.html`, investigate the RTSP memory leak history, implement a configurable 6-hour auto-reboot cron, and document security guidelines and community credits.
+
+### Actions Attempted & Results
+1. **Interactive Web Control Dashboard (`index.html`)**:
+   - Replaced placeholder page with a responsive, self-contained dashboard.
+   - Built interactive D-pad for Pan (Left/Right) and Tilt (Up/Down) with live visual feedback.
+   - Added keyboard shortcut navigation (Arrow keys + Space/C to center).
+   - Added step size slider (1 to 50) with Fine (5), Normal (15), and Fast (30) quick presets.
+   - Added video section with 1-click VLC/MPV launch, stream URL copy, and live RTSP badge.
+2. **RTSP Memory Leak Investigation & 6-Hour Auto-Reboot Implementation**:
+   - **Historical Context Found**: Original `xiaomi-360-1080p-hacks/README.md` and `666dsa666/mjsxj02cm-hacks` noted that Live555 in `rtspserver` accumulates packet buffers during long sessions or client disconnects. On a 64 MB RAM device, this eventually triggers stream corruption or OOM.
+   - **Resolution 1**: Added `action=restart_stream` to `/cgi-bin/motor`, allowing on-demand recycling of `rtspserver` in <1 second without rebooting.
+   - **Resolution 2**: Built an optional 6-hour auto-reboot cron toggle (`?action=auto_reboot&state=on|off`).
+   - Integrated with `/usr/sbin/crond` on camera, maintaining crontab `0 */6 * * * /sbin/reboot` in `/mnt/sdcard/hacks/etc/crontabs/root`.
+   - Added a live UI switch on `index.html` to toggle auto-reboot with real-time state persistence.
+   - Integrated crond auto-start into `manu.sh` on boot if enabled.
+3. **Hot Deployment & Verification**:
+   - Deployed updated `index.html`, `cgi-bin/motor`, and `manu.sh` to live camera.
+   - Verified auto-reboot enable: `crond` spawned with PID 2026, crontab written.
+   - Verified auto-reboot disable: `crond` terminated cleanly, state verified false.
+4. **Comprehensive Documentation Updates**:
+   - Added complete **Security Considerations** section in `README.md`.
+   - Added full **Credits & Acknowledgements** section honoring Telmo Marques, thewh1teagle, aslafy-z, tsunglung, 666dsa666, crckmc, and Sungur Labs.
+
+### Status of Tasks
+- [x] Web UI D-pad and video stream controls on `index.html`.
+- [x] Memory leak investigation and on-demand stream restart.
+- [x] User-configurable 6-hour auto-reboot cron daemon.
+- [x] Security considerations documentation.
+- [x] Community credits and citations documentation.
+
+---
+
 ## [2026-12-05] Worklog Entry 4: Security Hardening & Penetration Testing of CGI Endpoint
 
 ### Objective
