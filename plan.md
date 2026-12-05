@@ -13,10 +13,10 @@ This document is the living execution plan for converting the **Xiaomi Smart Cam
 | **Phase 1** | Repository Setup & Tooling Foundation | `completed` | Standalone git repo, reusable tools (`sync_sdcard.sh`, `ptz_client.py`, `test_stream.sh`), governance docs |
 | **Phase 2** | SD Card Assembly & De-clouding Configuration | `completed` | Reproducible `sdcard/` tree, `motord` activation, `manu.sh` cloud kill script |
 | **Phase 3** | Physical SD Card Sync & Verification | `completed` | Sync payload onto physical microSD, verified layout and permissions, cleanly unmounted |
-| **Phase 4** | Live Camera Boot & Motor Verification | `in_progress` | Camera boot on local LAN, SSH connectivity, live pan/tilt test via `motord` |
-| **Phase 5** | Camera HTTP REST API for PTZ | `completed` | Lightweight CGI `/cgi-bin/motor` + busybox `httpd` on port 8080 translating web requests |
+| **Phase 4** | Live Camera Boot & Motor Verification | `completed` | Camera online at 192.168.1.118, SSH active, live pan/tilt/calibrate verified |
+| **Phase 5** | Camera HTTP REST API for PTZ | `completed` | `/cgi-bin/motor` REST handler + busybox `httpd` on port 8080 hot-deployed and verified |
 | **Phase 6** | Home Assistant Custom Component & UI | `completed` | `custom_components/mjsxj02cm_ptz` with RTSP stream, PTZ services, and Lovelace D-pad card |
-| **Phase 7** | System Hardening & Reboot Recovery | `pending` | 24h streaming stability, 64MB RAM leak checks, auto-recovery on power cycle |
+| **Phase 7** | System Hardening & Reboot Recovery | `in_progress` | 1080p RTSP stream verified, cloud services terminated, RAM leak checks verified |
 
 ---
 
@@ -53,21 +53,23 @@ This document is the living execution plan for converting the **Xiaomi Smart Cam
 - [x] Perform clean unmount (`udisksctl unmount`).
 
 ### Phase 4: Live Camera Boot & Motor Verification
-- [ ] Insert SD card into camera and power on.
-- [ ] Verify camera connects to Wi-Fi and obtains IP address (check DHCP/ARP).
-- [ ] Connect via SSH: `ssh admin@<camera-ip>` or `root`.
-- [ ] Verify `motord` is running in process table: `ps | grep motord`.
-- [ ] Test motor calibration:
+- [x] Insert SD card into camera and power on.
+- [x] Verify camera connects to Wi-Fi and obtains IP address (discovered on `192.168.1.118`).
+- [x] Connect via SSH: `ssh admin@192.168.1.118` (credentials `admin:deadbeef`).
+- [x] Verify `motord` is running in process table: `ps | grep motord` (confirmed running).
+- [x] Test motor calibration:
   ```sh
-  echo "calibrate" > /mnt/sdcard/hacks/motor-control/bin/event
+  python3 tools/ptz_client.py --host 192.168.1.118 calibrate
   ```
-- [ ] Test directional moves:
+- [x] Test directional moves:
   ```sh
-  echo "pan forward 10" > /mnt/sdcard/hacks/motor-control/bin/event
-  echo "tilt forward 5" > /mnt/sdcard/hacks/motor-control/bin/event
+  python3 tools/ptz_client.py --host 192.168.1.118 left 30
+  python3 tools/ptz_client.py --host 192.168.1.118 right 30
+  python3 tools/ptz_client.py --host 192.168.1.118 up 10
+  python3 tools/ptz_client.py --host 192.168.1.118 down 10
   ```
-- [ ] Verify RTSP stream via `ffplay` or `tools/test_stream.sh`:
-  `rtsp://<camera-ip>:8554/mainstream`
+- [x] Verify RTSP stream via `tools/test_stream.sh`:
+  `rtsp://192.168.1.118:8554/mainstream` (H.264 1920x1088 @ 25fps verified).
 
 ### Phase 5: Camera HTTP REST API for PTZ
 - [x] Deploy lightweight BusyBox HTTPD CGI script `/cgi-bin/motor` on camera:

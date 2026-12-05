@@ -4,6 +4,51 @@ This document records all engineering activities, attempts, successes, failures,
 
 ---
 
+## [2026-12-05] Worklog Entry 3: Live Camera Verification, Parameter Parsing Fix & RTSP Stream Validation
+
+### Objective
+Connect to physical camera online at `192.168.1.118`, diagnose initial CGI query parsing error, verify SSH access with `admin:deadbeef`, test live Pan/Tilt/Calibrate motor movements, and validate the RTSP video stream.
+
+### Actions Attempted & Results
+1. **Initial Issue Diagnosis**:
+   - `ptz_client.py --host 192.168.1.118 calibrate` returned:
+     `{"result":"error","message":"Invalid parameters..."}`
+   - **Root Cause**: Busybox `httpd` sets `QUERY_STRING` without a leading `?` (e.g. `action=calibrate&steps=5`). The regex in `get_param` looked for `.*[?&]$1=\([^&]*\).*`, which required a delimiter before the parameter name. The first parameter was therefore returning empty.
+2. **Fixed Query Parser & Hot-Deployed to Camera**:
+   - Updated `get_param` regex to `echo "&$QUERY_STRING&" | sed -n "s/.*[?&]$1=\([^&]*\)&.*/\1/p"`.
+   - Used SSH credentials `admin:deadbeef` to connect via Python Pexpect.
+   - Updated `/mnt/sdcard/hacks/motor-control/www/cgi-bin/motor` directly on the camera.
+   - Updated `ptz_client.py` and Home Assistant `camera.py` to ensure robust request formatting.
+3. **Live Motor Verification**:
+   - Executed: `python3 tools/ptz_client.py --host 192.168.1.118 left 30` -> `{"result":"ok","cmd":"pan","dir":"forward","steps":30,"overflow":0}` (motor turned left).
+   - Executed: `python3 tools/ptz_client.py --host 192.168.1.118 right 30` -> `{"result":"ok","cmd":"pan","dir":"reverse","steps":30,"overflow":0}` (motor turned right).
+   - Executed: `python3 tools/ptz_client.py --host 192.168.1.118 up 10` -> `{"result":"ok","cmd":"tilt","dir":"forward","steps":10,"overflow":0}` (motor tilted up).
+   - Executed: `python3 tools/ptz_client.py --host 192.168.1.118 down 10` -> `{"result":"ok","cmd":"tilt","dir":"reverse","steps":10,"overflow":0}` (motor tilted down).
+   - Executed: `python3 tools/ptz_client.py --host 192.168.1.118 calibrate` -> `{"result":"ok","command":"calibrate"}` (camera swept to limits and centered).
+4. **Live RTSP Stream Verification**:
+   - Executed: `tools/test_stream.sh 192.168.1.118`.
+   - Result:
+     - TCP Port 8554: OPEN.
+     - Codec: H.264
+     - Resolution: 1920x1088
+     - Frame Rate: 25 fps
+     - Stream analysis: 100% SUCCESS.
+5. **De-Clouding & Memory Optimization**:
+   - Verified `fetch_av` runs uninterrupted as required for CMOS sensor and motor PWM drivers.
+   - Verified `miio_*` cloud services are killed via `perpctl down`.
+   - Added delayed supervisor loop to `manu.sh` so cloud daemons remain shut down after cold boot.
+   - Measured free buffers/cache memory on camera: ~17.7 MB.
+
+### Status of Tasks
+- [x] Initial hardware boot and network discovery on `192.168.1.118`.
+- [x] Fix query string parsing in `/cgi-bin/motor`.
+- [x] SSH verification with `admin:deadbeef`.
+- [x] Live Pan, Tilt, Calibrate motor validation.
+- [x] Live 1080p RTSP video stream verification.
+- [ ] Connect Home Assistant to `custom_components/mjsxj02cm_ptz` and test Lovelace D-pad controls.
+
+---
+
 ## [2026-12-05] Worklog Entry 2: Payload Assembly, Tools, SD Card Sync & Home Assistant Component
 
 ### Objective

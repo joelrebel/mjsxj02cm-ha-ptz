@@ -89,7 +89,7 @@ class Mi360Camera(Camera):
         """Send PTZ directional movement command to camera."""
         url = (
             f"http://{self._host}:{self._http_port}/cgi-bin/motor"
-            f"?action={direction}&steps={steps}"
+            f"?&action={direction}&steps={steps}"
         )
         _LOGGER.debug("Sending PTZ move request: %s", url)
         try:
@@ -105,7 +105,7 @@ class Mi360Camera(Camera):
 
     async def async_calibrate(self) -> bool:
         """Send PTZ calibration command to camera."""
-        url = f"http://{self._host}:{self._http_port}/cgi-bin/motor?action=calibrate"
+        url = f"http://{self._host}:{self._http_port}/cgi-bin/motor?&action=calibrate"
         _LOGGER.debug("Sending PTZ calibrate request: %s", url)
         try:
             async with self._session.get(url, timeout=aiohttp.ClientTimeout(total=6)) as response:

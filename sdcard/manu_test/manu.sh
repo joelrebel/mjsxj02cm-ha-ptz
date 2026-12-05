@@ -11,6 +11,16 @@ if [ -x /usr/bin/perpctl ] || [ -x /bin/perpctl ]; then
     perpctl -b /etc/perp down miio_cloud miio_agent miio_client miio_miss miio_nas miio_algo miio_record miio_devicekit 2>/dev/null
 fi
 
+# Background supervisor to enforce cloud shutdown after vendor perp initialization
+(
+    for delay in 5 15 30; do
+        sleep $delay
+        if [ -x /usr/bin/perpctl ] || [ -x /bin/perpctl ]; then
+            perpctl -b /etc/perp down miio_cloud miio_agent miio_client miio_miss miio_nas miio_algo miio_record miio_devicekit 2>/dev/null
+        fi
+    done
+) &
+
 # 2. Local DNS Blackhole for Xiaomi Telemetry
 if ! grep -q "de.ot.io.mi.com" /etc/hosts 2>/dev/null; then
     echo "127.0.0.1 de.ot.io.mi.com gm.iotcplatform.com api.io.mi.com ot.io.mi.com" >> /etc/hosts

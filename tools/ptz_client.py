@@ -21,7 +21,7 @@ import subprocess
 
 
 def send_http_command(host, port, action, steps):
-    url = f"http://{host}:{port}/cgi-bin/motor?action={action}&steps={steps}"
+    url = f"http://{host}:{port}/cgi-bin/motor?&action={action}&steps={steps}"
     print(f"[*] Sending HTTP request: {url}")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "MJSXJ02CM-PTZ-Client"})
