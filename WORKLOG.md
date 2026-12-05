@@ -4,6 +4,20 @@ This document records all engineering activities, attempts, successes, failures,
 
 ---
 
+## [2026-12-05] Worklog Entry 10: On-Screen Controls Overlay Setup Documentation
+
+### Objective
+Document the exact procedure for configuring the native on-screen video controls overlay in Home Assistant dashboards, and clarify the core Home Assistant design constraint regarding the "More Info" pop-up modal.
+
+### Actions Attempted & Results
+1. **Clarified Core Pop-Up vs Dashboard Card**:
+   - Explicitly documented in `README.md` and `home_assistant/README.md` that Home Assistant core's pop-up modal (`ha-more-info-camera`) only renders the raw camera stream by design.
+   - Provided clear, copy-pasteable instructions on adding the native `picture-elements` card so that semi-transparent directional controls (Tilt Up, Tilt Down, Pan Left, Pan Right, and Center) are placed directly on top of the live video view.
+2. **Committed to Repository**:
+   - Staged and committed changes to `main` branch.
+
+---
+
 ## [2026-12-05] Worklog Entry 9: Fixed Home Assistant Startup ImportError & Platform Instantiation
 
 ### Objective
