@@ -30,6 +30,7 @@ SAFE_QS=$(printf "%s" "$LIMITED_QS" | tr -cd 'a-zA-Z0-9=&_')
 ACTION=""
 STEPS="5"
 STATE=""
+INTERVAL=""
 
 # 3. Parse key-value pairs safely
 old_ifs="$IFS"
@@ -49,6 +50,9 @@ for pair in "$@"; do
             ;;
         state)
             STATE=$(printf "%s" "$val" | tr -cd 'a-zA-Z')
+            ;;
+        interval)
+            INTERVAL=$(printf "%s" "$val" | tr -cd '0-9')
             ;;
     esac
 done
@@ -90,21 +94,58 @@ case "$ACTION" in
         FREE_KB=$(awk '/MemFree/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
         AUTO_REBOOT="false"
         [ -f "/mnt/sdcard/hacks/etc/auto_reboot" ] && AUTO_REBOOT="true"
-        printf '{"result":"ok","status":%s,"free_kb":%s,"auto_reboot":%s}\n' "$STATUS" "$FREE_KB" "$AUTO_REBOOT"
+        RECORDING="false"
+        [ -f "/mnt/sdcard/hacks/etc/recording_enabled" ] && RECORDING="true"
+        SAVED_INT=$(cat /mnt/sdcard/hacks/etc/auto_reboot_interval 2>/dev/null || echo 6)
+        [ -z "$SAVED_INT" ] && SAVED_INT=6
+        printf '{"result":"ok","status":%s,"free_kb":%s,"auto_reboot":%s,"interval":%d,"recording":%s}\n' "$STATUS" "$FREE_KB" "$AUTO_REBOOT" "$SAVED_INT" "$RECORDING"
         ;;
     restart|restart_stream)
         /mnt/sdcard/hacks/runit/bin/sv restart /mnt/data/etc/runit/rtsp-server-rtsp-server >/dev/null 2>&1
         printf '{"result":"ok","action":"restart_stream"}\n'
         ;;
+    recording)
+        if [ "$STATE" = "on" ] || [ "$STATE" = "true" ] || [ "$STATE" = "enable" ]; then
+            touch /mnt/sdcard/hacks/etc/recording_enabled
+            if [ -x /usr/bin/perpctl ] || [ -x /bin/perpctl ]; then
+                perpctl -b /etc/perp up miio_record 2>/dev/null
+            fi
+            printf '{"result":"ok","recording":"on"}\n'
+        else
+            rm -f /mnt/sdcard/hacks/etc/recording_enabled
+            if [ -x /usr/bin/perpctl ] || [ -x /bin/perpctl ]; then
+                perpctl -b /etc/perp down miio_record 2>/dev/null
+            fi
+            printf '{"result":"ok","recording":"off"}\n'
+        fi
+        ;;
     auto_reboot)
         CRON_DIR="/mnt/sdcard/hacks/etc/crontabs"
         if [ "$STATE" = "on" ] || [ "$STATE" = "true" ] || [ "$STATE" = "enable" ]; then
             mkdir -p "$CRON_DIR" /mnt/sdcard/hacks/etc
-            printf "0 */6 * * * /sbin/reboot\n" > "$CRON_DIR/root"
+            [ -z "$INTERVAL" ] && INTERVAL=$(cat /mnt/sdcard/hacks/etc/auto_reboot_interval 2>/dev/null || echo 6)
+            [ -z "$INTERVAL" ] && INTERVAL=6
+            if [ "$INTERVAL" -lt 1 ] 2>/dev/null; then INTERVAL=1; fi
+            if [ "$INTERVAL" -gt 72 ] 2>/dev/null; then INTERVAL=72; fi
+            printf "%d" "$INTERVAL" > /mnt/sdcard/hacks/etc/auto_reboot_interval
+
+            if [ "$INTERVAL" -eq 1 ]; then
+                CRON_SCHEDULE="0 * * * *"
+            elif [ "$INTERVAL" -eq 24 ]; then
+                CRON_SCHEDULE="0 0 * * *"
+            elif [ "$INTERVAL" -gt 24 ]; then
+                DAYS=$((INTERVAL / 24))
+                [ "$DAYS" -lt 1 ] && DAYS=1
+                CRON_SCHEDULE="0 0 */$DAYS * *"
+            else
+                CRON_SCHEDULE="0 */$INTERVAL * * *"
+            fi
+
+            printf "%s /sbin/reboot\n" "$CRON_SCHEDULE" > "$CRON_DIR/root"
             touch /mnt/sdcard/hacks/etc/auto_reboot
             killall crond 2>/dev/null
             crond -c "$CRON_DIR" -b 2>/dev/null
-            printf '{"result":"ok","auto_reboot":"on"}\n'
+            printf '{"result":"ok","auto_reboot":"on","interval":%d,"schedule":"%s"}\n' "$INTERVAL" "$CRON_SCHEDULE"
         else
             rm -f /mnt/sdcard/hacks/etc/auto_reboot
             rm -f "$CRON_DIR/root" 2>/dev/null
@@ -113,6 +154,6 @@ case "$ACTION" in
         fi
         ;;
     *)
-        printf '{"result":"error","message":"Forbidden. Action must be one of: left, right, up, down, calibrate, status, restart_stream, auto_reboot"}\n'
+        printf '{"result":"error","message":"Forbidden. Action must be one of: left, right, up, down, calibrate, status, restart_stream, auto_reboot, recording"}\n'
         ;;
 esac

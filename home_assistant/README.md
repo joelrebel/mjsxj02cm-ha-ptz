@@ -10,17 +10,23 @@ This integration connects your de-clouded, locally operated Xiaomi Mi 360° 1080
 
 ## 1. Installation
 
-### Method A: Manual Installation
+### Method A: 1-Click via HACS (Recommended)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=joelrebel&repository=mjsxj02cm-ha-ptz&category=integration)
+
+Click the button above to open this repository in your local Home Assistant instance via HACS.
+
+### Method B: 1-Line Terminal Install
+Run inside your Home Assistant SSH / Terminal add-on:
+```bash
+curl -sSL https://raw.githubusercontent.com/joelrebel/mjsxj02cm-ha-ptz/master/tools/install_ha_plugin.sh | bash
+```
+
+### Method C: Manual Installation
 1. Copy the `custom_components/mjsxj02cm_ptz` directory into your Home Assistant `<config_dir>/custom_components/` directory:
    ```bash
    cp -r custom_components/mjsxj02cm_ptz /path/to/homeassistant/config/custom_components/
    ```
 2. Restart Home Assistant.
-
-### Method B: HACS (Custom Repository)
-1. In Home Assistant, open **HACS** -> **Integrations** -> Three dots menu -> **Custom repositories**.
-2. Add this repository URL, category: **Integration**.
-3. Click Install and restart Home Assistant.
 
 ---
 

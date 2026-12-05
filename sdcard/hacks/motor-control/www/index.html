@@ -17,6 +17,7 @@
       --btn-hover: #475569;
       --danger: #ef4444;
       --success: #22c55e;
+      --ha-blue: #03a9f4;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -81,6 +82,30 @@
     }
 
     /* Video section */
+    .quality-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .quality-btn {
+      flex: 1;
+      padding: 8px;
+      font-size: 0.85rem;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .quality-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
     .stream-url-box {
       background: #090d16;
       border: 1px solid var(--card-border);
@@ -119,11 +144,11 @@
     .btn:hover { background: var(--btn-hover); }
     .btn:active { transform: scale(0.97); }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #0f172a;
-    }
+    .btn-primary { background: var(--accent); color: #0f172a; }
     .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ha { background: #0288d1; color: white; text-decoration: none; font-weight: 600; }
+    .btn-ha:hover { background: #039be5; }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.2);
@@ -231,10 +256,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
+      padding: 12px 0;
       border-top: 1px solid var(--card-border);
-      margin-top: 12px;
     }
+    .toggle-row:first-of-type { border-top: none; }
+
     .toggle-info h4 {
       font-size: 0.9rem;
       font-weight: 600;
@@ -243,6 +269,17 @@
     .toggle-info p {
       font-size: 0.75rem;
       color: var(--text-muted);
+    }
+
+    .select-control {
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
     }
 
     .switch {
@@ -271,6 +308,22 @@
     }
     input:checked + .slider { background-color: var(--accent); }
     input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Code snippet box */
+    .cmd-box {
+      background: #090d16;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      word-break: break-all;
+      margin-top: 8px;
+    }
 
     /* Status log */
     .status-text {
@@ -321,6 +374,12 @@
         <span>📹 RTSP Video Stream</span>
         <span class="badge" id="streamBadge">1080p @ 25fps</span>
       </div>
+
+      <div class="quality-selector">
+        <button class="quality-btn active" id="btnMainstream" onclick="setQuality('mainstream')">Full HD (1080p)</button>
+        <button class="quality-btn" id="btnSubstream" onclick="setQuality('substream')">Standard Def (360p)</button>
+      </div>
+
       <div class="stream-url-box" id="streamUrl">rtsp://...</div>
       <div class="stream-actions">
         <button class="btn btn-primary" onclick="copyStreamUrl()">📋 Copy RTSP URL</button>
@@ -373,18 +432,66 @@
       <div class="status-text" id="statusLog">Ready</div>
     </div>
 
+    <!-- Home Assistant 1-Click Install Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>🏠 Home Assistant Integration</span>
+        <span class="badge" style="background: rgba(3, 169, 244, 0.2); color: #03a9f4;">HACS Ready</span>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+        Connect this camera to Home Assistant with live video feed and full PTZ directional controls.
+      </p>
+
+      <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+        <a class="btn btn-ha" style="flex: 1;" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=joelrebel&repository=mjsxj02cm-ha-ptz&category=integration" target="_blank" rel="noopener">
+          🚀 Open in My Home Assistant (HACS)
+        </a>
+      </div>
+
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">
+        Or run inside your Home Assistant Terminal:
+      </p>
+      <div class="cmd-box">
+        <span id="cmdText">curl -sSL https://raw.githubusercontent.com/joelrebel/mjsxj02cm-ha-ptz/master/tools/install_ha_plugin.sh | bash</span>
+        <button class="btn" style="padding: 4px 8px; font-size: 0.75rem;" onclick="copyHaCmd()">Copy</button>
+      </div>
+    </div>
+
     <!-- System Maintenance Card -->
     <div class="card">
       <div class="card-title">
         <span>⚙️ System &amp; Memory Maintenance</span>
       </div>
+
+      <!-- Auto reboot with interval -->
       <div class="toggle-row">
         <div class="toggle-info">
-          <h4>Auto-Reboot Every 6 Hours</h4>
-          <p>Prevents RTSP server memory leaks on 64 MB RAM devices.</p>
+          <h4>Scheduled Auto-Reboot</h4>
+          <p>Prevents RTSP server memory accumulation on 64 MB RAM devices.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <select id="intervalSelect" class="select-control" onchange="updateRebootInterval(this.value)">
+            <option value="1">Every 1h</option>
+            <option value="3">Every 3h</option>
+            <option value="6" selected>Every 6h (Recommended)</option>
+            <option value="12">Every 12h</option>
+            <option value="24">Every 24h</option>
+          </select>
+          <label class="switch">
+            <input type="checkbox" id="rebootToggle" onchange="toggleReboot(this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- SD Card Loop Recording -->
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <h4>On-Board SD Card Recording</h4>
+          <p>Continuous loop video recording to /mnt/sdcard/MIJIA_RECORD_VIDEO.</p>
         </div>
         <label class="switch">
-          <input type="checkbox" id="rebootToggle" onchange="toggleReboot(this.checked)">
+          <input type="checkbox" id="recordToggle" onchange="toggleRecording(this.checked)">
           <span class="slider"></span>
         </label>
       </div>
@@ -396,10 +503,26 @@
 
   <script>
     const host = window.location.hostname || '127.0.0.1';
-    const rtspUrl = `rtsp://${host}:8554/mainstream`;
-    document.getElementById('streamUrl').innerText = rtspUrl;
-
+    let currentPath = localStorage.getItem('mi_cam_quality') || 'mainstream';
     let currentSteps = 15;
+
+    function getStreamUrl() {
+      return `rtsp://${host}:8554/${currentPath}`;
+    }
+
+    function setQuality(path) {
+      currentPath = path;
+      localStorage.setItem('mi_cam_quality', path);
+
+      document.getElementById('btnMainstream').classList.toggle('active', path === 'mainstream');
+      document.getElementById('btnSubstream').classList.toggle('active', path === 'substream');
+
+      const badge = document.getElementById('streamBadge');
+      badge.innerText = path === 'mainstream' ? '1080p @ 25fps' : '360p @ 25fps';
+
+      document.getElementById('streamUrl').innerText = getStreamUrl();
+      showToast(path === 'mainstream' ? 'Switched to 1080p Full HD' : 'Switched to 360p Standard Def');
+    }
 
     function updateStep(val) {
       currentSteps = parseInt(val, 10);
@@ -415,15 +538,23 @@
     }
 
     function copyStreamUrl() {
-      navigator.clipboard.writeText(rtspUrl).then(() => {
+      navigator.clipboard.writeText(getStreamUrl()).then(() => {
         showToast('RTSP URL copied to clipboard!');
       }).catch(() => {
-        showToast('URL: ' + rtspUrl);
+        showToast('URL: ' + getStreamUrl());
+      });
+    }
+
+    function copyHaCmd() {
+      const cmd = document.getElementById('cmdText').innerText;
+      navigator.clipboard.writeText(cmd).then(() => {
+        showToast('Installer command copied to clipboard!');
       });
     }
 
     function openVlc() {
-      window.location.href = `vlc://${rtspUrl}`;
+      const url = getStreamUrl();
+      window.location.href = `vlc://${url}`;
       setTimeout(() => {
         showToast('Opening stream in default player...');
       }, 500);
@@ -463,14 +594,35 @@
 
     async function toggleReboot(enable) {
       const state = enable ? 'on' : 'off';
+      const interval = document.getElementById('intervalSelect').value;
       try {
-        const resp = await fetch(`/cgi-bin/motor?action=auto_reboot&state=${state}`);
+        const resp = await fetch(`/cgi-bin/motor?action=auto_reboot&state=${state}&interval=${interval}`);
         const data = await resp.json();
         if (data.result === 'ok') {
-          showToast(enable ? '6-Hour Auto-Reboot Enabled' : '6-Hour Auto-Reboot Disabled');
+          showToast(enable ? `Auto-Reboot Enabled (${interval}h)` : 'Auto-Reboot Disabled');
         }
       } catch (err) {
         showToast('Failed to update auto-reboot setting');
+      }
+    }
+
+    async function updateRebootInterval(interval) {
+      const enabled = document.getElementById('rebootToggle').checked;
+      if (enabled) {
+        toggleReboot(true);
+      }
+    }
+
+    async function toggleRecording(enable) {
+      const state = enable ? 'on' : 'off';
+      try {
+        const resp = await fetch(`/cgi-bin/motor?action=recording&state=${state}`);
+        const data = await resp.json();
+        if (data.result === 'ok') {
+          showToast(enable ? 'SD Card Recording Enabled' : 'SD Card Recording Disabled');
+        }
+      } catch (err) {
+        showToast('Failed to update recording setting');
       }
     }
 
@@ -486,13 +638,19 @@
           if (data.auto_reboot !== undefined) {
             document.getElementById('rebootToggle').checked = data.auto_reboot;
           }
+          if (data.interval !== undefined) {
+            document.getElementById('intervalSelect').value = String(data.interval);
+          }
+          if (data.recording !== undefined) {
+            document.getElementById('recordToggle').checked = data.recording;
+          }
         }
       } catch (_) {}
     }
 
     // Keyboard navigation
     window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       switch (e.key) {
         case 'ArrowLeft':  e.preventDefault(); sendAction('left'); break;
         case 'ArrowRight': e.preventDefault(); sendAction('right'); break;
@@ -504,6 +662,7 @@
       }
     });
 
+    setQuality(currentPath);
     setInterval(refreshStatus, 15000);
     refreshStatus();
   </script>

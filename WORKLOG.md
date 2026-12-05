@@ -4,6 +4,44 @@ This document records all engineering activities, attempts, successes, failures,
 
 ---
 
+## [2026-12-05] Worklog Entry 6: Configurable Reboot Interval, Stream Quality Selector, SD Recording Control & 1-Click HACS Install
+
+### Objective
+Implement user-configurable cron intervals, dual video feed quality selection (1080p Mainstream vs 360p Substream), web control for on-board SD card recording, and a 1-click Home Assistant installer button and script.
+
+### Actions Attempted & Results
+1. **Configurable Auto-Reboot Interval**:
+   - Added interval parsing to `cgi-bin/motor`: `?action=auto_reboot&state=on&interval=<hours>` (clamped between 1 and 72 hours).
+   - Dynamically formats crontab: `0 * * * *` (1h), `0 */3 * * *` (3h), `0 */6 * * *` (6h), `0 */12 * * *` (12h), `0 0 * * *` (24h).
+   - Added persistent storage in `/mnt/sdcard/hacks/etc/auto_reboot_interval`.
+   - Updated `manu.sh` boot script to launch `crond` with user's saved interval on reboot.
+   - Tested live via curl: set 12h interval -> verified crontab updated to `0 */12 * * * /sbin/reboot`.
+2. **Dual Stream Quality Selection**:
+   - Verified both channels are served by `rtspserver`:
+     - Mainstream: 1080p Full HD (`1920x1088` @ 25fps) on `/mainstream`.
+     - Substream: 360p Standard Def (`640x360` @ 25fps) on `/substream`.
+   - Added interactive quality selector pills to `index.html` on the camera.
+   - Added quality option (`mainstream` vs `substream`) in Home Assistant `config_flow.py`.
+3. **On-Board SD Card Loop Recording Control**:
+   - Discovered `miio_record` perp service handles continuous loop recording to `/mnt/sdcard/MIJIA_RECORD_VIDEO`.
+   - Added `action=recording&state=on|off` to `/cgi-bin/motor` via `perpctl up/down miio_record`.
+   - Added toggle switch to `index.html` and persistence flag `/mnt/sdcard/hacks/etc/recording_enabled`.
+   - Tested live: toggled on -> status returned `recording: true`; toggled off -> returned `recording: false`.
+4. **Home Assistant 1-Click Installers**:
+   - Added official "My Home Assistant" badge button to `README.md`, `home_assistant/README.md`, and camera `index.html` (`my.home-assistant.io/redirect/hacs_repository/...`).
+   - Created standalone installer `tools/install_ha_plugin.sh` supporting 1-line installation via curl.
+5. **Prerequisites Documentation**:
+   - Added comprehensive prerequisites section to `README.md` (hardware model verification, firmware version compatibility warnings regarding 4.0.9+ RSA enforcement, SD card formatting, and power requirements).
+
+### Status of Tasks
+- [x] Configurable auto-reboot interval (1h, 3h, 6h, 12h, 24h).
+- [x] Stream quality selector (1080p Mainstream vs 360p Substream).
+- [x] On-board SD card recording toggle.
+- [x] 1-Click Home Assistant HACS button and curl script.
+- [x] Prerequisites documentation.
+
+---
+
 ## [2026-12-05] Worklog Entry 5: Web UI Video & PTZ Dashboard, 6-Hour Auto-Reboot Cron & Security/Credits Documentation
 
 ### Objective

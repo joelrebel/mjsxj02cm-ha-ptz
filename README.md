@@ -6,23 +6,36 @@ Runs entirely from a microSD card — the camera's internal flash is untouched. 
 
 ---
 
-## What It Provides
+## Prerequisites
 
-- **100% Local / De-Clouded**: Shuts down all Xiaomi telemetry and cloud services (`miio_*`) on boot while keeping the hardware video encoder and stepper motor drivers active.
-- **1080p RTSP Stream**: Low-latency H.264 video stream on port 8554 (`rtsp://<camera-ip>:8554/mainstream`).
-- **Interactive Web UI**: Built-in responsive dashboard on port 8080 (`http://<camera-ip>:8080/`) with directional D-pad controls, keyboard shortcuts, and live memory status.
-- **Security-Hardened REST API**: Fast CGI endpoint (`/cgi-bin/motor`) with strict character whitelisting and physical limit clamping.
-- **Home Assistant Custom Component**: Drop-in integration under `custom_components/mjsxj02cm_ptz/` with live video streaming, `camera.ptz_move` & `camera.calibrate` actions, and a pre-configured Lovelace D-pad card.
-- **Memory Leak Protection**: Built-in 6-hour auto-reboot cron toggle and 1-click RTSP stream recycler.
-- **SSH Access**: Dropbear SSH daemon enabled on port 22 for debugging and management.
+Before flashing the microSD card, verify your hardware meets these requirements:
+
+1. **Camera Model**: Xiaomi Mijia 360° 1080p (Model **`MJSXJ02CM`**, IPC009 / `chuangmi.camera.ipc009`).
+   - *Check the physical sticker on the bottom of the camera base to confirm the model name.*
+2. **Firmware Version**:
+   - Supported: `3.4.2_0062` (vulnerable to SD boot hook) or `3.4.2_0077` (downgradable via `tf_recovery.img`).
+   - ⚠️ **Firmware 4.0.9+ Warning**: Versions `4.0.9_0409` and above enforce cryptographic RSA signatures via libsodium in U-Boot and ignore unsigned SD recovery images. If your camera is already on `4.0.9+`, flashing requires hardware UART access or an SPI clip.
+3. **MicroSD Card**:
+   - 32 GB or smaller capacity (SDHC).
+   - Formatted strictly as **FAT32** (single MBR partition; exFAT is unsupported).
+4. **Power & Network**:
+   - Standard 5V 1A / 2A micro-USB power adapter.
+   - 2.4 GHz Wi-Fi network (5 GHz is not supported by the camera's MT7601U radio).
 
 ---
 
-## Requirements
+## What It Provides
 
-1. **Hardware**: Xiaomi Mijia 360° 1080p (Model **MJSXJ02CM**, IPC009).
-2. **Firmware**: Version `3.4.2_0062` (vulnerable to SD boot hook). If currently on `3.4.2_0077`, downgrade using the official `tf_recovery.img`.
-3. **Storage**: MicroSD card (32 GB or smaller), formatted as FAT32 (MBR single partition).
+- **100% Local / De-Clouded**: Terminates Xiaomi telemetry and cloud daemons (`miio_*`) on boot while keeping the hardware video encoder and stepper motor drivers active.
+- **Dual Quality RTSP Streams**:
+  - **High Definition (1080p)**: `rtsp://<camera-ip>:8554/mainstream` (1920x1088 @ 25fps)
+  - **Standard Definition (360p)**: `rtsp://<camera-ip>:8554/substream` (640x360 @ 25fps)
+- **Interactive Web Dashboard**: Accessible at `http://<camera-ip>:8080/` with live status, D-pad steering, keyboard shortcuts, video quality selector, and memory diagnostics.
+- **On-Board SD Recording Toggle**: Enable or disable continuous loop recording (`miio_record`) to the microSD card directly from the web controls.
+- **Configurable Auto-Reboot Cron**: Set scheduled automatic restarts (1h, 3h, 6h, 12h, 24h) to prevent Live555 buffer accumulation on the 64 MB RAM device.
+- **Security-Hardened REST API**: Fast `/cgi-bin/motor` endpoint with strict character whitelisting and range clamping.
+- **1-Click Home Assistant Integration**: Complete integration component with live video streaming, PTZ services, and Lovelace D-pad controls.
+- **SSH Access**: Dropbear SSH server enabled on port 22.
 
 ---
 
@@ -55,16 +68,16 @@ Open your browser to:
 ```
 http://<camera-ip>:8080/
 ```
+- **Live Stream Selector**: Switch between 1080p Full HD and 360p Low Bandwidth with 1-click launch in VLC / player.
 - **D-Pad Controls**: Click directional buttons or use your keyboard **Arrow Keys** (Left/Right/Up/Down) to steer, and **Space / C** to center.
 - **Step Size Slider**: Adjust step pulses from 1 to 50 (fine to fast).
-- **RTSP Stream Launcher**: 1-click launch in VLC / MPV, or copy stream URL.
-- **Memory & Auto-Reboot**: Live free RAM display and a toggle for the 6-hour auto-reboot cron.
+- **Scheduled Auto-Reboot**: Pick an interval (1h, 3h, 6h, 12h, 24h) to keep memory fresh.
+- **SD Card Recording**: Toggle local loop recording on or off with a single click.
 
 ### 2. Video Stream (RTSP)
 Open the stream in VLC, MPV, Frigate, or go2rtc:
-```
-rtsp://<camera-ip>:8554/mainstream
-```
+- **1080p HD**: `rtsp://<camera-ip>:8554/mainstream`
+- **360p SD**: `rtsp://<camera-ip>:8554/substream`
 
 ### 3. PTZ Motor Control (REST API)
 Send HTTP GET requests to control the stepper motors:
@@ -80,15 +93,19 @@ curl "http://<camera-ip>:8080/cgi-bin/motor?action=down&steps=10"
 # Calibrate & Re-center
 curl "http://<camera-ip>:8080/cgi-bin/motor?action=calibrate"
 
-# Check Status (0 = normal, 1 = limit reached; returns free memory & auto_reboot state)
+# Toggle Scheduled Auto-Reboot (interval: 1, 3, 6, 12, 24 hours)
+curl "http://<camera-ip>:8080/cgi-bin/motor?action=auto_reboot&state=on&interval=6"
+curl "http://<camera-ip>:8080/cgi-bin/motor?action=auto_reboot&state=off"
+
+# Toggle On-Board SD Card Loop Recording
+curl "http://<camera-ip>:8080/cgi-bin/motor?action=recording&state=on"
+curl "http://<camera-ip>:8080/cgi-bin/motor?action=recording&state=off"
+
+# Check Status (returns motor limit status, free RAM, auto_reboot, and recording states)
 curl "http://<camera-ip>:8080/cgi-bin/motor?action=status"
 
 # Recycle RTSP Stream (clears memory buffers without rebooting)
 curl "http://<camera-ip>:8080/cgi-bin/motor?action=restart_stream"
-
-# Enable / Disable 6-Hour Scheduled Auto-Reboot
-curl "http://<camera-ip>:8080/cgi-bin/motor?action=auto_reboot&state=on"
-curl "http://<camera-ip>:8080/cgi-bin/motor?action=auto_reboot&state=off"
 ```
 
 You can also use the included CLI tool:
@@ -101,7 +118,31 @@ python3 tools/ptz_client.py --host <camera-ip> calibrate
 ```bash
 ssh admin@<camera-ip>
 ```
-*(Default credentials are set in `sdcard/hacks/ssh-server/config/config.json`).*
+*(Default credentials are configured in `sdcard/hacks/ssh-server/config/config.json`).*
+
+---
+
+## Home Assistant Integration
+
+### 1-Click Install via HACS
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=joelrebel&repository=mjsxj02cm-ha-ptz&category=integration)
+
+Click the button above to open this repository directly in your Home Assistant instance via HACS!
+
+### Alternative: 1-Line Terminal Install
+Run inside your Home Assistant SSH / Terminal add-on:
+```bash
+curl -sSL https://raw.githubusercontent.com/joelrebel/mjsxj02cm-ha-ptz/master/tools/install_ha_plugin.sh | bash
+```
+
+### Alternative: Manual Setup
+1. Copy `custom_components/mjsxj02cm_ptz` into your Home Assistant `<config>/custom_components/` directory.
+2. Restart Home Assistant.
+3. In Home Assistant, go to **Settings** -> **Devices & Services** -> **Add Integration** -> Search for **Xiaomi Mi 360 1080p (MJSXJ02CM) PTZ**.
+4. Enter the camera IP address and select your desired video stream quality (`mainstream` or `substream`).
+5. Add the ready-to-use D-pad controller card from `home_assistant/lovelace_card.yaml` to your dashboard.
+
+Full integration documentation is available in [`home_assistant/README.md`](home_assistant/README.md).
 
 ---
 
@@ -110,9 +151,9 @@ ssh admin@<camera-ip>
 The camera has **64 MB of RAM and no swap**. In early community builds, the Live555-based `rtspserver` was known to accumulate packet buffers over continuous hours of streaming or upon abrupt client disconnects, eventually leading to stream freezes or out-of-memory lockups.
 
 This project implements three safeguards:
-1. **Unused Encoders Disabled**: The secondary `substream` encoder has been stopped by default, halving buffer memory consumption.
-2. **6-Hour Scheduled Auto-Reboot**: Can be toggled on/off in the Web UI or via API (`?action=auto_reboot&state=on`). When enabled, a lightweight `crond` job cleanly reboots the camera every 6 hours (`0 */6 * * * /sbin/reboot`), resetting kernel memory and named pipes.
-3. **On-Demand Stream Recycling**: If the stream ever drops frames, click **Restart Stream** in the Web UI or call `?action=restart_stream` to instantly restart `rtspserver` in <1 second without rebooting the camera.
+1. **Configurable Scheduled Auto-Reboot**: Can be toggled on/off in the Web UI or via API with intervals of 1h, 3h, 6h, 12h, or 24h. When active, `crond` cleanly reboots the camera (`/sbin/reboot`), resetting kernel buffers and named pipes.
+2. **On-Demand Stream Recycling**: If the stream ever drops frames, click **Restart Stream** in the Web UI or call `?action=restart_stream` to instantly restart `rtspserver` in <1 second without rebooting the camera.
+3. **Optional SD Loop Recording**: Keep `miio_record` disabled unless needed to save ~2.5 MB of RAM and reduce SD card write fatigue.
 
 ---
 
@@ -122,18 +163,6 @@ This project implements three safeguards:
 - **Network Segmentation**: It is strongly recommended to place the camera on an isolated IoT VLAN without WAN egress.
 - **Change Default SSH Password**: Update the password hash in `sdcard/hacks/ssh-server/config/config.json` before deploying on untrusted networks.
 - **No WAN Port Forwarding**: Never expose ports 8080 (HTTP) or 8554 (RTSP) directly to the public internet. Access your camera remotely through Home Assistant or a secure VPN (WireGuard, Tailscale).
-
----
-
-## Home Assistant Integration
-
-1. Copy `custom_components/mjsxj02cm_ptz` into your Home Assistant `<config>/custom_components/` directory.
-2. Restart Home Assistant.
-3. In Home Assistant, go to **Settings** -> **Devices & Services** -> **Add Integration** -> Search for **Xiaomi Mi 360 1080p (MJSXJ02CM) PTZ**.
-4. Enter the camera IP address.
-5. Add the ready-to-use D-pad controller card from `home_assistant/lovelace_card.yaml` to your dashboard.
-
-Full integration documentation is available in [`home_assistant/README.md`](home_assistant/README.md).
 
 ---
 
