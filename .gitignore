@@ -1,0 +1,21 @@
+# Operating System & Editors
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Camera temporary recordings and logs
+*.mp4
+*.jpeg
+*.log
+record_msg
+MIJIA_RECORD_VIDEO/
+
+# Local databases & credentials
+*.db
+miio.token
