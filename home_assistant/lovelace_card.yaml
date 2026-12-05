@@ -1,0 +1,85 @@
+# Home Assistant Lovelace Dashboard Card Configuration
+# Replace 'camera.mi_360_camera' with your configured camera entity ID.
+
+type: vertical-stack
+title: Living Room Camera (MJSXJ02CM)
+cards:
+  # 1. Live Camera Stream (Native or WebRTC)
+  - type: picture-entity
+    entity: camera.mi_360_camera
+    camera_view: live
+    show_state: false
+    show_name: false
+
+  # 2. PTZ D-Pad Controller Grid
+  - type: grid
+    columns: 3
+    square: true
+    cards:
+      # Top row: [Empty, Up, Calibrate]
+      - type: custom:button-card
+        color_type: blank-card
+      - type: button
+        icon: mdi:arrow-up-bold
+        name: Tilt Up
+        tap_action:
+          action: call-service
+          service: mjsxj02cm_ptz.ptz_move
+          service_data:
+            entity_id: camera.mi_360_camera
+            direction: up
+            steps: 5
+      - type: button
+        icon: mdi:compass-rose
+        name: Calibrate
+        tap_action:
+          action: call-service
+          service: mjsxj02cm_ptz.calibrate
+          service_data:
+            entity_id: camera.mi_360_camera
+
+      # Middle row: [Left, Home/Center, Right]
+      - type: button
+        icon: mdi:arrow-left-bold
+        name: Pan Left
+        tap_action:
+          action: call-service
+          service: mjsxj02cm_ptz.ptz_move
+          service_data:
+            entity_id: camera.mi_360_camera
+            direction: left
+            steps: 10
+      - type: button
+        icon: mdi:crosshairs-gps
+        name: Re-Center
+        tap_action:
+          action: call-service
+          service: mjsxj02cm_ptz.calibrate
+          service_data:
+            entity_id: camera.mi_360_camera
+      - type: button
+        icon: mdi:arrow-right-bold
+        name: Pan Right
+        tap_action:
+          action: call-service
+          service: mjsxj02cm_ptz.ptz_move
+          service_data:
+            entity_id: camera.mi_360_camera
+            direction: right
+            steps: 10
+
+      # Bottom row: [Empty, Down, Empty]
+      - type: custom:button-card
+        color_type: blank-card
+      - type: button
+        icon: mdi:arrow-down-bold
+        name: Tilt Down
+        tap_action:
+          action: call-service
+          service: mjsxj02cm_ptz.ptz_move
+          service_data:
+            entity_id: camera.mi_360_camera
+            direction: down
+            steps: 5
+      - type: custom:button-card
+        color_type: blank-card

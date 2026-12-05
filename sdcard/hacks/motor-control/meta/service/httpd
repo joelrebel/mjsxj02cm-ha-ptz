@@ -1,0 +1,4 @@
+#!/bin/sh
+# Lightweight BusyBox HTTPD service for PTZ REST API
+cd /mnt/sdcard/hacks/motor-control/www
+exec httpd -p 8080 -h /mnt/sdcard/hacks/motor-control/www -f

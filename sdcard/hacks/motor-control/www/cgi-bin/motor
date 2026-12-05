@@ -1,0 +1,85 @@
+#!/bin/sh
+# Minimal CGI handler for PTZ motor control
+# Invoked via: http://<camera-ip>:8080/cgi-bin/motor?cmd=pan&dir=forward&steps=10
+
+echo "Content-Type: application/json"
+echo "Access-Control-Allow-Origin: *"
+echo ""
+
+EVENT_FILE="/mnt/sdcard/hacks/motor-control/bin/event"
+STATUS_FILE="/mnt/sdcard/hacks/motor-control/bin/status"
+
+# Ensure event file exists
+touch "$EVENT_FILE"
+
+# Extract parameters from QUERY_STRING
+# Supported formats:
+#   ?cmd=calibrate
+#   ?cmd=pan&dir=forward&steps=10
+#   ?cmd=pan&dir=reverse&steps=10
+#   ?cmd=tilt&dir=forward&steps=5
+#   ?cmd=tilt&dir=reverse&steps=5
+#   ?action=left&steps=10 (convenience alias)
+#   ?action=right&steps=10
+#   ?action=up&steps=5
+#   ?action=down&steps=5
+
+get_param() {
+    echo "$QUERY_STRING" | sed -n "s/.*[?&]$1=\([^&]*\).*/\1/p"
+}
+
+CMD=$(get_param "cmd")
+DIR=$(get_param "dir")
+STEPS=$(get_param "steps")
+ACTION=$(get_param "action")
+
+# Map convenience actions
+if [ -n "$ACTION" ]; then
+    case "$ACTION" in
+        left)
+            CMD="pan"
+            DIR="forward"
+            ;;
+        right)
+            CMD="pan"
+            DIR="reverse"
+            ;;
+        up)
+            CMD="tilt"
+            DIR="forward"
+            ;;
+        down)
+            CMD="tilt"
+            DIR="reverse"
+            ;;
+        calibrate)
+            CMD="calibrate"
+            ;;
+        status)
+            STATUS=$(cat "$STATUS_FILE" 2>/dev/null || echo "0")
+            echo "{\"result\":\"ok\",\"status\":$STATUS}"
+            exit 0
+            ;;
+    esac
+fi
+
+[ -z "$STEPS" ] && STEPS="5"
+
+if [ "$CMD" = "calibrate" ]; then
+    echo "calibrate" > "$EVENT_FILE"
+    echo '{"result":"ok","command":"calibrate"}'
+    exit 0
+fi
+
+if [ -n "$CMD" ] && [ -n "$DIR" ]; then
+    # Sanitize steps to numeric
+    STEPS_NUM=$(echo "$STEPS" | tr -cd '0-9')
+    [ -z "$STEPS_NUM" ] && STEPS_NUM=5
+
+    echo "$CMD $DIR $STEPS_NUM" > "$EVENT_FILE"
+    STATUS=$(cat "$STATUS_FILE" 2>/dev/null || echo "0")
+    echo "{\"result\":\"ok\",\"cmd\":\"$CMD\",\"dir\":\"$DIR\",\"steps\":$STEPS_NUM,\"overflow\":$STATUS}"
+    exit 0
+fi
+
+echo '{"result":"error","message":"Invalid parameters. Usage: ?action=left|right|up|down|calibrate&steps=N or ?cmd=pan|tilt&dir=forward|reverse&steps=N"}'

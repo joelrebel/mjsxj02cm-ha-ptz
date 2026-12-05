@@ -1,0 +1,49 @@
+ptz_move:
+  name: PTZ Move
+  description: Pan or tilt the Xiaomi camera motor by a specific number of steps.
+  fields:
+    entity_id:
+      name: Camera Entity
+      description: The Xiaomi Mi 360 camera entity to move.
+      required: true
+      selector:
+        entity:
+          domain: camera
+    direction:
+      name: Direction
+      description: Direction to move the camera.
+      required: true
+      selector:
+        select:
+          options:
+            - label: Left (Pan Forward)
+              value: left
+            - label: Right (Pan Reverse)
+              value: right
+            - label: Up (Tilt Forward)
+              value: up
+            - label: Down (Tilt Reverse)
+              value: down
+    steps:
+      name: Steps
+      description: Number of motor stepper pulses (1 to 50).
+      required: false
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 50
+          step: 1
+          mode: slider
+
+calibrate:
+  name: PTZ Calibrate
+  description: Sweep camera motors to physical limits and return to center.
+  fields:
+    entity_id:
+      name: Camera Entity
+      description: The Xiaomi Mi 360 camera entity to calibrate.
+      required: true
+      selector:
+        entity:
+          domain: camera

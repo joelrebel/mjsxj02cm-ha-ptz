@@ -1,0 +1,20 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Xiaomi Mi 360 (MJSXJ02CM) PTZ",
+        "description": "Enter the network details for your hacked local Xiaomi camera.",
+        "data": {
+          "name": "Camera Name",
+          "host": "Camera IP Address",
+          "http_port": "HTTP API Port (default: 8080)",
+          "rtsp_port": "RTSP Stream Port (default: 8554)",
+          "rtsp_path": "RTSP Stream Path (default: mainstream)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This camera IP is already configured."
+    }
+  }
+}

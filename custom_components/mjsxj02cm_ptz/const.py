@@ -1,0 +1,26 @@
+"""Constants for the Xiaomi Mi 360 1080p (MJSXJ02CM) PTZ integration."""
+
+DOMAIN = "mjsxj02cm_ptz"
+
+CONF_HOST = "host"
+CONF_HTTP_PORT = "http_port"
+CONF_RTSP_PORT = "rtsp_port"
+CONF_RTSP_PATH = "rtsp_path"
+
+DEFAULT_NAME = "Mi 360 Camera"
+DEFAULT_HTTP_PORT = 8080
+DEFAULT_RTSP_PORT = 8554
+DEFAULT_RTSP_PATH = "mainstream"
+
+SERVICE_PTZ_MOVE = "ptz_move"
+SERVICE_CALIBRATE = "calibrate"
+
+ATTR_DIRECTION = "direction"
+ATTR_STEPS = "steps"
+
+DIRECTION_LEFT = "left"
+DIRECTION_RIGHT = "right"
+DIRECTION_UP = "up"
+DIRECTION_DOWN = "down"
+
+VALID_DIRECTIONS = [DIRECTION_LEFT, DIRECTION_RIGHT, DIRECTION_UP, DIRECTION_DOWN]
