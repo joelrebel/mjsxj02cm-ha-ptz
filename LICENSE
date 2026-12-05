@@ -1,8 +1,46 @@
-Copyright 2026 Joel Rebello
+MIT License
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+Copyright (c) 2026 Joel Rebello
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+### Third-Party Notices & Component Licenses
+
+This project contains and integrates with independent open-source software and reverse-engineered community components:
+
+1. **Dropbear SSH**:
+   - Copyright (c) 2002-2020 Matt Johnston, Mihnea Stoenescu.
+   - Licensed under the Dropbear MIT-style license.
+2. **Runit Process Supervisor**:
+   - Copyright (c) 2001-2014 Gerrit Pape.
+   - Licensed under BSD-3-Clause / Public Domain.
+3. **OpenSSH SFTP Server**:
+   - Copyright (c) Markus Friedl, Theo de Raadt, Niels Provos, Dug Song.
+   - Licensed under BSD-2-Clause / OpenBSD license.
+4. **Live555 Streaming Media (`rtspserver`)**:
+   - Copyright (c) Live Networks, Inc.
+   - Licensed under the GNU Lesser General Public License (LGPL v2.1+ / v3.0).
+5. **Framegrabber**:
+   - Developed by crckmc / telmomarques for MStar hardware video frame extraction.
+
+### Non-Affiliation & Interoperability Disclaimer
+
+This project is an independent open-source initiative created solely for interoperability, local network privacy, and continued usability of end-of-life consumer hardware. It is not affiliated with, authorized, maintained, sponsored, or endorsed by Xiaomi Inc., Beijing Mijia Technology Co., MStar Semiconductor, or any of their affiliates or subsidiaries. All trademarks and brand names are the property of their respective owners.

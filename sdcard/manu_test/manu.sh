@@ -26,9 +26,11 @@ fi
     done
 ) &
 
-# 2. Local DNS Blackhole for Xiaomi Telemetry
-if ! grep -q "de.ot.io.mi.com" /etc/hosts 2>/dev/null; then
-    echo "127.0.0.1 de.ot.io.mi.com gm.iotcplatform.com api.io.mi.com ot.io.mi.com" >> /etc/hosts
+# 2. Local DNS Blackhole for Xiaomi Telemetry (bind-mount over read-only /etc/hosts)
+if [ ! -f /tmp/hosts ]; then
+    cp /etc/hosts /tmp/hosts
+    echo "127.0.0.1 de.ot.io.mi.com gm.iotcplatform.com api.io.mi.com ot.io.mi.com" >> /tmp/hosts
+    mount --bind /tmp/hosts /etc/hosts 2>/dev/null || true
 fi
 
 # 3. Launch Local Process Supervisor (runit)

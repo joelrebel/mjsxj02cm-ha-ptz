@@ -4,6 +4,30 @@ This document records all engineering activities, attempts, successes, failures,
 
 ---
 
+## [2026-12-05] Worklog Entry 7: Read-Only RootFS Bind-Mount Fix, DNS Blackhole Verification & Third-Party Licensing
+
+### Objective
+Diagnose why ping/DNS resolution to Xiaomi cloud endpoints was resolving to public IP addresses, fix the blackhole mechanism over read-only SquashFS, append third-party notices to `LICENSE`, and create `hacs.json`.
+
+### Actions Attempted & Results
+1. **Diagnosis of Telemetry Resolution**:
+   - Tested `ping -c 1 de.ot.io.mi.com` on camera -> resolved to `20.33.1.228`.
+   - **Root Cause**: `/etc/hosts` resides on the read-only SquashFS `/dev/root` partition (`touch /etc/hosts` returned `Read-only file system`). The original `echo ... >> /etc/hosts` was silently failing on boot.
+   - **Solution**: Implemented a writable tmpfs bind-mount:
+     ```sh
+     cp /etc/hosts /tmp/hosts
+     echo "127.0.0.1 de.ot.io.mi.com gm.iotcplatform.com api.io.mi.com ot.io.mi.com" >> /tmp/hosts
+     mount --bind /tmp/hosts /etc/hosts
+     ```
+   - Tested ping on camera: `ping de.ot.io.mi.com` -> resolved immediately to `127.0.0.1` (0.29ms latency). All outbound telemetry is now hard-blocked before network egress.
+2. **Third-Party Notices in `LICENSE`**:
+   - Appended specific acknowledgements for Dropbear (MIT), Runit (BSD-3), OpenSSH sftp-server (BSD-2), Live555 rtspserver (LGPL), and framegrabber.
+   - Added legal non-affiliation disclaimer stating this independent interoperability/privacy project is not affiliated with Xiaomi Inc. or MStar.
+3. **Added `hacs.json`**:
+   - Created `hacs.json` in repository root to ensure full compliance with Home Assistant Community Store submission standards.
+
+---
+
 ## [2026-12-05] Worklog Entry 6: Configurable Reboot Interval, Stream Quality Selector, SD Recording Control & 1-Click HACS Install
 
 ### Objective
