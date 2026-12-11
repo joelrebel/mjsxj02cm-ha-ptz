@@ -1,145 +1,74 @@
 # Home Assistant Lovelace Dashboard Card Configurations
 # Replace 'camera.mi_360_camera' / 'mi_360_camera' with your configured camera entity name.
 
-# ==============================================================================
-# OPTION 1: Direct On-Screen Video Controls Overlay (Recommended)
-# Places semi-transparent, touch-friendly PTZ direction buttons directly ON TOP
-# of the live camera video stream! Zero custom plugins required (100% native HA).
-# ==============================================================================
-type: picture-elements
-camera_image: camera.mi_360_camera
-camera_view: live
-elements:
-  # Translucent background circle for controls
-  - type: icon
-    icon: mdi:circle
-    style:
-      top: 50%
-      left: 50%
-      color: rgba(15, 23, 42, 0.45)
-      transform: translate(-50%, -50%) scale(6)
-      pointer-events: none
-
-  # Tilt Up (Top)
-  - type: icon
-    icon: mdi:chevron-up-circle
-    title: Tilt Up
-    style:
-      top: 25%
-      left: 50%
-      color: rgba(255, 255, 255, 0.85)
-      transform: translate(-50%, -50%) scale(2.2)
-      cursor: pointer
-    tap_action:
-      action: call-service
-      service: button.press
-      target:
-        entity_id: button.mi_360_camera_tilt_up
-
-  # Tilt Down (Bottom)
-  - type: icon
-    icon: mdi:chevron-down-circle
-    title: Tilt Down
-    style:
-      top: 75%
-      left: 50%
-      color: rgba(255, 255, 255, 0.85)
-      transform: translate(-50%, -50%) scale(2.2)
-      cursor: pointer
-    tap_action:
-      action: call-service
-      service: button.press
-      target:
-        entity_id: button.mi_360_camera_tilt_down
-
-  # Pan Left (Left)
-  - type: icon
-    icon: mdi:chevron-left-circle
-    title: Pan Left
-    style:
-      top: 50%
-      left: 25%
-      color: rgba(255, 255, 255, 0.85)
-      transform: translate(-50%, -50%) scale(2.2)
-      cursor: pointer
-    tap_action:
-      action: call-service
-      service: button.press
-      target:
-        entity_id: button.mi_360_camera_pan_left
-
-  # Pan Right (Right)
-  - type: icon
-    icon: mdi:chevron-right-circle
-    title: Pan Right
-    style:
-      top: 50%
-      left: 75%
-      color: rgba(255, 255, 255, 0.85)
-      transform: translate(-50%, -50%) scale(2.2)
-      cursor: pointer
-    tap_action:
-      action: call-service
-      service: button.press
-      target:
-        entity_id: button.mi_360_camera_pan_right
-
-  # Center & Calibrate (Center Target)
-  - type: icon
-    icon: mdi:crosshairs-gps
-    title: Calibrate & Center
-    style:
-      top: 50%
-      left: 50%
-      color: rgba(56, 189, 248, 0.95)
-      transform: translate(-50%, -50%) scale(1.6)
-      cursor: pointer
-    tap_action:
-      action: call-service
-      service: button.press
-      target:
-        entity_id: button.mi_360_camera_calibrate_center
-
 
 # ==============================================================================
 # OPTION 2: Video Stream with Dedicated D-Pad Card Below
 # Displays video view with settings slider and directional buttons beneath.
 # ==============================================================================
-# type: vertical-stack
-# title: Living Room Camera
-# cards:
-#   - type: picture-entity
-#     entity: camera.mi_360_camera
-#     camera_view: live
-#     show_state: false
-#   - type: entities
-#     entities:
-#       - entity: number.mi_360_camera_ptz_step_size
-#       - entity: switch.mi_360_camera_scheduled_auto_reboot
-#   - type: grid
-#     columns: 3
-#     square: true
-#     cards:
-#       - type: button
-#         entity: button.mi_360_camera_pan_left
-#         name: Left
-#       - type: button
-#         entity: button.mi_360_camera_tilt_up
-#         name: Up
-#       - type: button
-#         entity: button.mi_360_camera_pan_right
-#         name: Right
-#       - type: button
-#         entity: button.mi_360_camera_calibrate_center
-#         name: Center
-#       - type: button
-#         entity: button.mi_360_camera_tilt_down
-#         name: Down
-#       - type: button
-#         entity: button.mi_360_camera_restart_video_stream
-#         name: Reset
-
-
+type: vertical-stack
+title: Living Room Camera
+cards:
+  - type: picture-entity
+    entity: camera.living_room_mi_360_camera
+    camera_view: live
+    show_state: false
+  - type: entities
+    entities:
+      - entity: number.living_room_mi_360_camera_ptz_step_size
+      - entity: switch.living_room_mi_360_camera_scheduled_auto_reboot
+  - type: grid
+    columns: 3
+    square: true
+    cards:
+      - type: button
+        name: Left
+        icon: mdi:arrow-left-bold
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.living_room_mi_360_camera_pan_left
+      - type: button
+        name: Up
+        icon: mdi:arrow-up-bold
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.living_room_mi_360_camera_tilt_up
+      - type: button
+        name: Right
+        icon: mdi:arrow-right-bold
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.living_room_mi_360_camera_pan_right
+      - type: button
+        name: Calibrate Center
+        icon: mdi:adjust
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.living_room_mi_360_camera_calibrate_center
+      - type: button
+        name: Down
+        icon: mdi:arrow-down-bold
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.living_room_mi_360_camera_tilt_down
+      - type: button
+        name: Restart video
+        icon: mdi:restart
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.living_room_mi_360_camera_restart_video_stream
 # ==============================================================================
 # OPTION 3: WebRTC Camera Card with Built-In On-Screen PTZ & Pinch-to-Zoom
 # Requires HACS WebRTC Camera integration (AlexxIT/WebRTC).
